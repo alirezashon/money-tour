@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- Node 22 CommonJS-compatible export conditions for host frameworks that externalize server dependencies with require().
+
 ## 0.4.1
 
 - Public GitHub repository metadata and a prepare script for direct Git dependency installation.

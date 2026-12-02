@@ -1,6 +1,6 @@
 {
   "name": "@hakbarezoghli/swagger-monitor",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Embeddable Node.js monitoring with manual probes, OpenAPI import, host authentication, encrypted logs and a multilingual dashboard",
   "type": "module",
   "license": "MIT",
@@ -17,11 +17,13 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./server": {
       "types": "./dist/server.d.ts",
-      "import": "./dist/server.js"
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
     },
     "./package.json": "./package.json"
   },

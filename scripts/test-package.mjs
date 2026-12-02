@@ -23,6 +23,8 @@ try {
   await writeFile(join(temporary, 'check.mjs'), `import assert from 'node:assert/strict';
 import { createMonitorService, createMemoryStorage, parseOpenApiDocument } from '@hakbarezoghli/swagger-monitor';
 import { createMonitorServer } from '@hakbarezoghli/swagger-monitor/server';
+import {createRequire} from 'node:module';
+assert.equal(typeof createRequire(import.meta.url)('@hakbarezoghli/swagger-monitor/server').createMonitorHandler,'function');
 assert.equal(typeof createMonitorService, 'function');
 assert.equal(parseOpenApiDocument({openapi:'3.0.0', paths:{}}, 'https://example.com/openapi.json').operations.length, 0);
 const app = await createMonitorServer({port:0, scheduler:false, dataDir:'./store'});
