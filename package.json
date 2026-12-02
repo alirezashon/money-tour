@@ -1,0 +1,80 @@
+{
+  "name": "@hakbarezoghli/swagger-monitor",
+  "version": "0.4.1",
+  "description": "Embeddable Node.js monitoring with manual probes, OpenAPI import, host authentication, encrypted logs and a multilingual dashboard",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feshkalialiakbar-spec/swagger-monitor.git"
+  },
+  "homepage": "https://github.com/feshkalialiakbar-spec/swagger-monitor#readme",
+  "bugs": {
+    "url": "https://github.com/feshkalialiakbar-spec/swagger-monitor/issues"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "swagger-monitor": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "examples",
+    "src",
+    "docs",
+    "scripts/build.mjs",
+    "scripts/prepare.mjs",
+    "tsconfig.json",
+    "tsconfig.ui.json",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=22.17.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node dist/cli.js serve",
+    "dev": "npm run build && npm start",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.ui.json",
+    "test": "node --test tests/*.test.mjs",
+    "test:online": "node scripts/test-online.mjs",
+    "test:live": "node scripts/test-live-online.mjs",
+    "test:package": "node scripts/test-package.mjs",
+    "prepack": "npm run build",
+    "prepare": "node scripts/prepare.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/vazirmatn": "5.3.0",
+    "@tailwindcss/cli": "4.3.5",
+    "@tanstack/react-query": "^5.101.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "0.28.2",
+    "lucide-react": "^1.24.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

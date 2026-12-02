@@ -1,0 +1,45 @@
+import {publicTransport} from '../dist/core/public-transport.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createMonitorServer } from '../dist/server.js';
+import { document, sourceUrl, configuration } from './helpers.mjs';
+import { parseOpenApiDocument } from '../dist/index.js';
+
+test('dashboard and HTTP API support the complete monitor lifecycle', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'swagger-monitor-http-'));
+  const originalFetch = globalThis.fetch;
+  t.mock.method(publicTransport, 'fetch', (url, init) => String(url).startsWith('https://93.184.216.34') ? Promise.resolve(new Response('{}')) : originalFetch(url, init));
+  const app = await createMonitorServer({ port: 0, dataDir, scheduler: false, accessToken: 'test-token' });
+  t.after(async () => { await app.close(); await rm(dataDir, { recursive: true, force: true }); });
+  const request = (path, init) => fetch(app.url + path, init);
+  assert.equal((await request('/healthz')).status, 200);
+  assert.equal((await request('/')).status, 200);
+  assert.equal((await request('/styles.css')).status, 200);
+  assert.equal((await request('/app.js')).status, 200);
+  assert.equal((await request('/theme.js')).status, 200);
+  assert.equal((await request('/api/monitor')).status, 401);
+  assert.equal((await request('/api/monitor/status')).status, 200);
+  const login = await request('/api/session', { method: 'POST', body: JSON.stringify({ token: 'test-token' }) });
+  assert.equal(login.status, 200);
+  const headers = { cookie: login.headers.get('set-cookie').split(';')[0], 'content-type': 'application/json' };
+  const input = configuration(parseOpenApiDocument(document, sourceUrl).operations[0]);
+  const create = await request('/api/monitor', { method: 'POST', headers, body: JSON.stringify(input) });
+  assert.equal(create.status, 201);
+  const monitor = (await create.json()).data;
+  assert.equal(monitor.result.status, 'up');
+  assert.equal((await (await request('/api/monitor', { headers })).json()).data.length, 1);
+  const pause = await request(`/api/monitor/${monitor.id}`, { method: 'PATCH', headers, body: JSON.stringify({ enabled: false }) });
+  assert.equal((await pause.json()).data.enabled, false);
+  assert.equal((await request(`/api/monitor/${monitor.id}/run`, { method: 'POST', headers })).status, 200);
+  assert.equal((await request(`/api/monitor/${monitor.id}`, { method: 'DELETE', headers })).status, 200);
+  assert.equal((await request(`/api/monitor/${monitor.id}`, { method: 'DELETE', headers })).status, 404);
+  assert.equal((await request('/api/monitor', { method: 'POST', headers, body: '{' })).status, 400);
+  assert.equal((await request('/api/monitor', { method: 'POST', headers: { ...headers, origin: 'https://attacker.example' }, body: '{}' })).status, 403);
+  assert.equal((await request('/api/monitor', { method: 'POST', headers, body: ' '.repeat(128001) })).status, 413);
+});
+test('non-loopback binding requires an access token', async () => {
+  await assert.rejects(createMonitorServer({ host: '0.0.0.0', port: 0 }), /ACCESS_TOKEN/);
+});

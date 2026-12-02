@@ -1,0 +1,74 @@
+# Storage locations, ownership and backups
+
+## Default encrypted files
+
+No database is required. Monitor configurations, latest results and bounded logs live in one AES-256-GCM encrypted file. Directory precedence:
+
+1. Library `dataDir` / CLI `--data-dir`.
+2. Environment `MONITOR_STORE_DIR`.
+3. `path.join(os.homedir(), '.swagger-monitor')`.
+
+Relative paths resolve from the Node process's current working directory. The service's OS account determines its home directory.
+
+| Deployment | Example |
+| --- | --- |
+| Windows default | `%USERPROFILE%\.swagger-monitor` |
+| Linux/macOS default | `$HOME/.swagger-monitor` |
+| Project private data | `dataDir: './.private/monitor'` |
+| Linux service | `dataDir: '/var/lib/my-admin/monitor'` |
+| Container | Mount volume at `/data/monitor`; set `MONITOR_STORE_DIR=/data/monitor` |
+| Windows service | `dataDir: 'C:\\ProgramData\\MyAdmin\\monitor'` with service-account ACLs |
+
+| File | Purpose |
+| --- | --- |
+| `monitors.enc` | Encrypted configuration, latest results and logs |
+| `storage.key` | Generated key when no explicit secret is supplied |
+| `store.lock` | Temporary write lock |
+| `run-<id>.lock` | Temporary execution lock |
+| `monitors.enc.<random-id>.tmp` | Atomic-write staging file |
+
+Writes are staged, synced and renamed. POSIX permissions are restrictive; configure Windows directory ACLs for the service account. The running process necessarily has the encryption key; a colocated key is not a substitute for OS access controls.
+
+`encryptionKey` overrides `MONITOR_ENCRYPTION_KEY`; otherwise a random `storage.key` is generated. Preserve the exact secret. Changing the secret alone does not re-encrypt data and makes the old file unreadable. Automatic key rotation is not implemented.
+
+## Back up or move
+
+1. Stop scheduling and writes cleanly (`await handler.close()` or stop the host).
+2. Back up `monitors.enc` and `storage.key` together, or keep the external encryption secret in your secret manager.
+3. Restore to the new private directory; configure its path and the same key.
+4. Start the host and verify saved monitors before normal use.
+
+Do not restore active lock files. Do not commit stores/keys/`.env`/backups or place them under public/static routes. Version 0.4 retains store version 1 and adds optional logs; existing 0.3 data remains usable.
+
+## Retention
+
+`maxLogs`: default 2,000, range 100–100,000. `logRetentionDays`: default 7, range 1–3,650. Both limits apply. Log writes prune expired rows; reads immediately hide expired rows. With no writes, expired data may remain encrypted on disk until the next mutation. Deleted monitors keep their history until retention expires.
+
+Logs include time, event, monitor ID/name, actor, status, latency and numeric metrics. They omit response bodies, headers, credentials, webhook secrets and custom-probe config. Use non-sensitive display names. The separate live feed retains 60 events in memory. Exports contain at most 1,000 filtered rows; use API cursors for larger reads. Logs are operational history, not a tamper-evident compliance ledger.
+
+## Custom storage
+
+Supply `storage` to replace the entire default file implementation. The custom adapter owns persistence, encryption, access controls, backups and consistency. No local data/key files are created in this mode.
+
+```ts
+import type {MonitorData} from '@hakbarezoghli/swagger-monitor';
+interface MonitorStorage {
+  read(): Promise<MonitorData | null>;
+  write(data: MonitorData): Promise<void>;
+  lock(name: string): Promise<() => void | Promise<void>>;
+}
+```
+
+`null` means empty. Return independent snapshots from `read()`. `write()` atomically replaces the full snapshot and resolves after commit. `lock('store')` serializes read-modify-write; `lock('run-<id>')` serializes a monitor's checks. Locks must cover **every process** sharing storage, support different names and release through the returned callback. A shared database needs advisory/distributed locks, not a process-local boolean. Failures must reject instead of silently returning empty data.
+
+Use your existing PostgreSQL/MySQL/Redis/other driver and its transaction/lock facilities. No universal database adapter is bundled. `MonitorData` contains sensitive plaintext configuration when passed to the adapter; custom storage does not automatically inherit file encryption.
+
+For intentionally temporary tests/sessions:
+
+```js
+import {createMemoryStorage, createMonitorService} from '@hakbarezoghli/swagger-monitor';
+const storage = createMemoryStorage();
+const monitor = createMonitorService({storage});
+```
+
+Memory storage clones snapshots and serializes access within one process. Sharing the same instance shares its data. **All data disappears on process exit.**

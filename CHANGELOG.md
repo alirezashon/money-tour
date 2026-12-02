@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.4.1
+
+- Public GitHub repository metadata and a prepare script for direct Git dependency installation.
+- Documented version-pinned GitHub installation, retaining the existing library, dashboard and storage format.
+
+## 0.4.0
+
+- Manual creation without OpenAPI; native network/resource/heartbeat checks and trusted custom adapters.
+- Host authentication, read/run/manage permissions, scoped heartbeat tokens and protected status by default with host auth.
+- Persistent encrypted logs, retention, filter/export UI and replaceable storage with an in-memory adapter for tests.
+- Floating monitoring action dock, selected/batch actions, timing editor, manual webhooks and three-language UI additions.
+- Full configuration replacement API, host capabilities, branding, CLI flags, MIT source distribution and integration/storage/probe documentation.
+- Compatible with existing 0.3 encrypted data and `/monitor` mount paths.
+
+## 0.3.0
+
+- Persian, English and Arabic dashboard; isolated configurable base paths.
+
+## 0.2.0
+
+- Live SSE dashboard, dark/light themes and CSS animation.
+
+## 0.1.0
+
+- Standalone npm package, OpenAPI monitoring, encrypted file storage and CLI.

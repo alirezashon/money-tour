@@ -1,0 +1,7 @@
+{
+  "name": "Example website",
+  "intervalSeconds": 60,
+  "timeoutSeconds": 10,
+  "expectedStatus": "2xx",
+  "probe": {"type": "http", "target": "https://example.com"}
+}
