@@ -6,10 +6,10 @@ You own the routes, authentication, permissions, storage, network policy, schedu
 
 ## Install
 
-The source is public on [GitHub](https://github.com/feshkalialiakbar-spec/swagger-monitor). Install version **0.4.2** directly from the repository (no npm registry publication required):
+The source is public on [GitHub](https://github.com/feshkalialiakbar-spec/swagger-monitor). Install version **0.4.3** directly from the repository (no npm registry publication required):
 
 ```sh
-npm install github:feshkalialiakbar-spec/swagger-monitor#v0.4.2
+npm install github:feshkalialiakbar-spec/swagger-monitor#v0.4.3
 ```
 
 The Git dependency is pinned to a release tag and the exact commit is recorded in the consumer lockfile. npm prepares/builds the dashboard during Git installation. Keep lifecycle scripts enabled for a source-only Git checkout. The final installed package requires only its runtime dependencies. You can also build and install a local archive:
@@ -21,7 +21,7 @@ npm run build
 npm pack
 
 # From your admin application, using the actual archive path
-npm install /path/to/hakbarezoghli-swagger-monitor-0.4.2.tgz
+npm install /path/to/hakbarezoghli-swagger-monitor-0.4.3.tgz
 ```
 
 The archive includes the built dashboard, library, TypeScript declarations, source, build script, documentation and MIT license. Runtime dependencies are `ws` and `yaml`; React, icons, styles and local fonts are bundled. The host does not need to install React or a CSS framework.

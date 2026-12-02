@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+- Prevent host compression middleware from buffering live SSE events when the dashboard is embedded in Next.js or Express.
+
 ## 0.4.2
 
 - Node 22 CommonJS-compatible export conditions for host frameworks that externalize server dependencies with require().

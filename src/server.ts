@@ -134,6 +134,8 @@ function createHandler(options: HandlerOptions) {
         }
         if (path === '/api/monitor/live' && method === 'GET') {
           response.setHeader('content-type', 'text/event-stream; charset=utf-8');
+          // Host compression middleware must not buffer small live events.
+          response.setHeader('cache-control', 'no-store, no-transform');
           response.setHeader('connection', 'keep-alive');
           response.setHeader('x-accel-buffering', 'no');
           response.flushHeaders();
