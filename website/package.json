@@ -3,8 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
-    "start": "next start"
+    "build": "next build --webpack"
   },
   "dependencies": {
     "next": "16.3.5",
