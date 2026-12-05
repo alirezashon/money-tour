@@ -2,7 +2,7 @@
 
 ![Money Tour fishing net, coins and servers](brand/money-tour.webp)
 
-[Getting started](docs/start.md) · [Operator guide](docs/operations.md) · [Documentation website source](website/) · [Contribute](CONTRIBUTING.md)
+[Getting started](docs/start.md) · [Operator guide](docs/operations.md) · [Documentation website](https://alirezashon.github.io/money-tour/) · [Contribute](CONTRIBUTING.md)
 
 Install one npm package in your existing **Node.js admin application** and manage service health from your own `/monitor` route. Manual monitors work without Swagger; OpenAPI import is also included. No separate monitoring server, database, hosted account or dashboard service is required for the built-in checks.
 
