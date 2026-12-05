@@ -1,3 +1,4 @@
+import { OperatorNav, IncidentQueue, useOperatorView } from './operator-sections';
 import { useI18n } from "./i18n";
 import { appPath } from './paths';
 import { CommandProvider, CommandDock, DockActions } from './command-dock';
@@ -211,7 +212,11 @@ export function MonitorWorkspace(props:{defaultDocsUrl:string}){return <CommandP
 function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
   const { t, message, number, formatTime, language, dir } = useI18n();
   const {canRun,canManage}=useRuntime();
-  const [creationMode,setCreationMode]=useState<'manual'|'swagger'>('manual');
+  const view = useOperatorView();
+  const creationMode = view === 'swagger-workbench' ? 'swagger' : view === 'create-monitor' ? 'manual' : null;
+  const [inventorySearch,setInventorySearch] = useState('');
+  const [statusFilter,setStatusFilter] = useState('all');
+  const [focusId,setFocusId] = useState('');
   const [selectedIds,setSelectedIds]=useState<string[]>([]);
   const { confirm, confirmationDialog } = useCriticalActionConfirmation();
   const [docsUrl, setDocsUrl] = useState(defaultDocsUrl);
@@ -576,12 +581,20 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
     );
   };
 
+  const visibleMonitors = monitors.filter(m =>
+    (!focusId || m.id === focusId) && m.name.toLocaleLowerCase().includes(inventorySearch.trim().toLocaleLowerCase()) &&
+    (statusFilter === 'all' || (m.enabled ? m.result?.status ?? 'unknown' : 'paused') === statusFilter));
+  function inspectMonitor(id:string) {
+    setFocusId(id); setStatusFilter('all'); setInventorySearch(''); window.location.hash='monitors';
+  }
   return (
     <main
       dir={dir}
       className="monitor-workspace mx-auto flex w-full max-w-[1500px] min-w-0 flex-col gap-5 pb-10 text-start"
     >
-      <MonitorOverview monitors={monitors} {...live} />
+      <OperatorNav view={view}/>
+      <div className="operator-body">
+      {view === 'overview' && <><MonitorOverview monitors={monitors} {...live} /><IncidentQueue monitors={monitors} synced={live.lastSync !== null} onInspect={inspectMonitor}/></>}
 
       {error ? (
         <div
@@ -617,8 +630,8 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
         </div>
       ) : null}
 
-      <LiveConsole monitors={monitors} {...live} onRunAll={() => void runAllMonitors()} runningAll={runningAll} />
-      <section id="monitors" className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {view === 'live-console' && <LiveConsole monitors={monitors} {...live} onRunAll={() => void runAllMonitors()} runningAll={runningAll} />}
+      <section hidden={view !== 'monitors'} id="monitors" className="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 sm:px-5">
           <div>
             <h2 className="flex items-center gap-2 text-sm font-black text-slate-900">
@@ -639,17 +652,24 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
             )}{" "}
             {t("تازه‌سازی")}</button>
         </div>
-        {!monitors.length ? (
+        <div className="inventory-filter">
+          <input type="search" aria-label={t('جست‌وجوی پایش')} placeholder={t('جست‌وجوی پایش')} value={inventorySearch} onChange={e=>{setInventorySearch(e.target.value);setFocusId('')}}/>
+          <select aria-label={t('وضعیت')} value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setFocusId('')}}>
+          {Object.entries({all:'همه',down:'نیازمند بررسی',up:'سرویس‌های سالم',paused:'متوقف',unknown:'در انتظار نتیجه'}).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select>
+          <span>{number(visibleMonitors.length)} / {number(monitors.length)}</span>
+          {(focusId || inventorySearch || statusFilter!=='all') && <button onClick={()=>{setFocusId('');setInventorySearch('');setStatusFilter('all')}}>{t('پاک کردن فیلترها')}</button>}
+        </div>
+        {!visibleMonitors.length ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
             <CircleHelp className="size-7 text-slate-300" />
             <p className="mt-2 text-xs font-bold text-slate-700">
-              {t("هنوز پایشی ذخیره نشده است")}</p>
+              {t(monitors.length ? "پایشی با این فیلتر پیدا نشد." : "هنوز پایشی ذخیره نشده است")}</p>
             <p className="mt-1 text-[10px] text-slate-500">
               {t("یک عملیات را انتخاب کنید، پیش‌نمایش بگیرید و ذخیره کنید.")}</p>
           </div>
         ) : (
           <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-2 2xl:grid-cols-3">
-            {monitors.map((monitor) => (
+            {visibleMonitors.map((monitor) => (
               <article
                 key={monitor.id}
                 data-state={monitor.enabled ? monitor.result?.status ?? "unknown" : "paused"}
@@ -784,7 +804,6 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
         )}
       </section>
 
-      <nav id="create-monitor" className="builder-tabs" aria-label={t('روش ساخت پایش')}><button aria-pressed={creationMode==='manual'} onClick={()=>setCreationMode('manual')}>{t('ثبت دستی پایش')}</button><button aria-pressed={creationMode==='swagger'} onClick={()=>setCreationMode('swagger')}>{t('ساخت از Swagger')}</button><a href={appPath('/logs')}>{t('مشاهدهٔ لاگ‌ها')}</a></nav>
       <ManualMonitor active={creationMode==='manual'} onCreated={monitor=>setMonitors(current=>[monitor,...current.filter(item=>item.id!==monitor.id)])}/>
       <div hidden={creationMode!=='swagger'} className="swagger-builder-wrap"><div id="swagger-workbench" className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -1337,6 +1356,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
       </div></div>
 
 
+      </div>
       {confirmationDialog}
       <CommandDock count={selectedIds.filter(id=>monitors.some(item=>item.id===id)).length} total={monitors.length} busy={runningAll||Boolean(busyId)} onAction={action=>void batchAction(action)} onClear={()=>setSelectedIds([])}/>
     </main>

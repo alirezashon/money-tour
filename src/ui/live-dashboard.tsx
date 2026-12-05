@@ -17,16 +17,14 @@ const connectionLabels = { live: 'اتصال زنده برقرار است', conn
 
 export function MonitorOverview({ monitors, activeChecks, connection, now }: LiveProps) {
   const { t, number, time } = useI18n();
-  const up = monitors.filter(item => item.result?.status === 'up').length;
-  const down = monitors.filter(item => item.result?.status === 'down').length;
+  const up = monitors.filter(item => item.enabled && item.result?.status === 'up').length;
+  const down = monitors.filter(item => item.enabled && item.result?.status === 'down').length;
   const enabled = monitors.filter(item => item.enabled).length;
-  const latencies = monitors.flatMap(item => item.result?.latencyMs == null ? [] : [item.result.latencyMs]);
+  const latencies = monitors.filter(item=>item.enabled).flatMap(item => item.result?.latencyMs == null ? [] : [item.result.latencyMs]);
   const average = latencies.length ? Math.round(latencies.reduce((sum, value) => sum + value, 0) / latencies.length) : null;
   return <header className="command-center">
     <div className="command-copy">
-      <div className="eyebrow"><span className="mini-cross" /> {t("مرکز فرماندهی سرویس‌ها")}<span className="technical-label" dir="ltr">SYSTEM OVERVIEW / 01</span></div>
-      <h1>{t("همه‌چیز،")}{' '}<span>{t("زیر نظر شما.")}</span></h1>
-      <p>{t("نبض سرویس‌ها را زنده دنبال کنید؛ از اولین درخواست تا آخرین پاسخ.")}</p>
+      <h1>{t("نمای شیفت")}</h1>
       <div className="command-status">
         <span className={`connection-pill ${connection}`} role="status"><span className="signal-dot" />{t(connectionLabels[connection])}</span>
         <span className="command-clock"><Clock3 size={13} /><time dir="ltr">{time(now)}</time><span>{t("زمان محلی")}</span></span>

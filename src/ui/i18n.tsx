@@ -15,7 +15,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = locale.dir;
-    document.title = locale.t('پایش سرویس‌های API');
+    document.title = 'Money Tour · ' + locale.t('اتاق کنترل');
     try { localStorage.setItem(preferenceKey('language'), language); } catch { /* Optional browser storage. */ }
   }, [language, locale]);
   return <I18nContext.Provider value={{ ...locale, setLanguage }}>{children}</I18nContext.Provider>;

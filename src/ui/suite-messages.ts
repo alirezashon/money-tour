@@ -1,4 +1,12 @@
 export const suiteMessages: Record<string, readonly [string,string]> = {
+  "نمای شیفت":["Shift overview", "نظرة على الوردية"],
+  "فضای کاری":["Workspace", "مساحة العمل"],
+  "هیچ پایش فعالی نتیجهٔ ناموفق ندارد.":["No enabled monitor has a failing result.", "لا توجد نتيجة فاشلة لفحص نشط."],
+  "جست‌وجوی پایش":["Search monitors", "البحث عن فحص"],
+  "در انتظار نتیجه":["Awaiting result", "بانتظار النتيجة"],
+  "پاک کردن فیلترها":["Clear filters", "مسح عوامل التصفية"],
+  "پایشی با این فیلتر پیدا نشد.":["No matching monitors.", "لا توجد فحوص مطابقة."],
+
   'عملیات':['Actions','الإجراءات'],
   'ویرایش تنظیمات':['Edit settings','تعديل الإعدادات'],
   'ذخیرهٔ تنظیمات':['Save settings','حفظ الإعدادات'],
