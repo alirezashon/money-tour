@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3
+
+- Ship compiled runtime files, dashboard assets, the README and license notices in the npm package. Source and examples are available on GitHub.
+- Link the project support buttons and npm funding metadata to the Money Tour donation page.
+
 ## 0.5.2
 
 - Open Swagger monitor setup in a keyboard-accessible dialog when an operation is selected. Preview and save stay visible while the form scrolls on smaller screens.

@@ -1,8 +1,8 @@
 # Money Tour
 
-![Money Tour fishing net, coins and servers](brand/money-tour.webp)
+![Money Tour fishing net, coins and servers](https://alirezashon.github.io/money-tour/money-tour.webp)
 
-[npm package](https://www.npmjs.com/package/money-tour) · [Getting started](docs/start.md) · [Operator guide](docs/operations.md) · [Documentation website](https://alirezashon.github.io/money-tour/) · [Contribute](CONTRIBUTING.md)
+[npm package](https://www.npmjs.com/package/money-tour) · [Getting started](https://alirezashon.github.io/money-tour/docs/start/) · [Operator guide](https://alirezashon.github.io/money-tour/docs/operations/) · [Documentation website](https://alirezashon.github.io/money-tour/) · [Contribute](https://alirezashon.github.io/money-tour/docs/contribute/)
 
 Install one npm package in your existing **Node.js admin application** and manage service health from your own `/monitor` route. Manual monitors work without Swagger; OpenAPI import is also included. No separate monitoring server, database, hosted account or dashboard service is required for the built-in checks.
 
@@ -35,7 +35,7 @@ Open the [local dashboard](http://127.0.0.1:4310/monitor/). The standalone CLI l
 
 To install from GitHub, run `npm install github:alirezashon/money-tour`. To develop from a source checkout, run `npm ci` and `npm start`.
 
-The archive includes the built dashboard, library, TypeScript declarations, source, build script, documentation and MIT license. Runtime dependencies are `ws` and `yaml`; React, icons, styles and local fonts are bundled. The host does not need to install React or a CSS framework.
+The npm archive contains the compiled library, CLI, TypeScript declarations, dashboard assets, README and license notices. Its runtime dependencies are `ws` and `yaml`. The [source repository](https://github.com/alirezashon/money-tour) contains the source, build scripts and examples.
 
 ## Use your existing authentication
 
@@ -70,17 +70,17 @@ app.use((req, res, next) => {
 // During shutdown: await monitor.close();
 ```
 
-`app` and `yourSessionService` are supplied by your application. No second port is opened in handler mode. `authorize` is authoritative: a standalone package token cannot bypass host authentication. The server enforces permissions and rechecks live-stream authorization on updates and at least every 15 seconds. [Integration and authentication guide](docs/integration.md).
+`app` and `yourSessionService` are supplied by your application. No second port is opened in handler mode. `authorize` is authoritative: a standalone package token cannot bypass host authentication. The server enforces permissions and rechecks live-stream authorization on updates and at least every 15 seconds. [Integration and authentication guide](https://alirezashon.github.io/money-tour/docs/integration/).
 
 ## Included capabilities
 
 - Manual creation and OpenAPI 3 / Swagger 2 import, JSON/YAML and Swagger UI discovery.
 - HTTP/HTTPS, HTTP/2, TCP, TLS certificates, DNS, UDP, WebSocket, SMTP, IMAP, POP3, FTP, SSH, Redis, MQTT, optional ICMP, file freshness, disk space, system metrics, heartbeat and custom Node.js adapters.
-- Actual checks, deadlines, response/text/JSON assertions and latency thresholds. [Exact protocol behavior and limits](docs/probes.md).
+- Actual checks, deadlines, response/text/JSON assertions and latency thresholds. [Exact protocol behavior and limits](https://alirezashon.github.io/money-tour/docs/probes/).
 - Live SSE dashboard, dark/light, Persian/English/Arabic, RTL/LTR, floating action dock, selection and batch run/pause/resume/delete. CSS animations respect reduced-motion settings.
 - Name/timing editing, failure/recovery webhooks, persistent logs, filters, pagination and JSON/CSV export. Full configuration replacement through the library/API.
-- Default encrypted file storage or your own `MonitorStorage` adapter. Defaults: 2,000 events and seven days. [Storage, paths and backups](docs/storage.md).
-- MIT-licensed source and build scripts. [Customization](CONTRIBUTING.md).
+- Default encrypted file storage or your own `MonitorStorage` adapter. Defaults: 2,000 events and seven days. [Storage, paths and backups](https://alirezashon.github.io/money-tour/docs/storage/).
+- MIT-licensed source and build scripts. [Customization](https://alirezashon.github.io/money-tour/docs/contribute/).
 
 ## Routes remain inside your chosen prefix
 
@@ -109,7 +109,7 @@ const stop = monitoring.startScheduler();
 // Your app keeps Node alive. At shutdown: await stop();
 ```
 
-Private targets require a host-side `allowedHosts` list. File/disk probes require `fileRoots`; system metrics and ICMP require explicit enablement. Dashboard users cannot enable these host capabilities. Custom callbacks reuse the host's existing database, queues or SDKs. [Probe examples](docs/probes.md) · [API reference](docs/api.md).
+Private targets require a host-side `allowedHosts` list. File/disk probes require `fileRoots`; system metrics and ICMP require explicit enablement. Dashboard users cannot enable these host capabilities. Custom callbacks reuse the host's existing database, queues or SDKs. [Probe examples](https://alirezashon.github.io/money-tour/docs/probes/) · [API reference](https://alirezashon.github.io/money-tour/docs/api/).
 
 ## Standalone CLI
 
@@ -120,7 +120,7 @@ npx money-tour check --spec https://fakerestapi.azurewebsites.net/swagger/v1/swa
 npx money-tour --help
 ```
 
-Default demo: [FakeREST API](https://fakerestapi.azurewebsites.net/index.html). Local dashboard: `http://127.0.0.1:4310/monitor/`. Binding outside loopback requires authentication. `check` exits 0 for healthy, 1 for failure. [Manual JSON example](examples/http-monitor.json).
+Default demo: [FakeREST API](https://fakerestapi.azurewebsites.net/index.html). Local dashboard: `http://127.0.0.1:4310/monitor/`. Binding outside loopback requires authentication. `check` exits 0 for healthy, 1 for failure. [Manual JSON example](https://github.com/alirezashon/money-tour/blob/main/examples/http-monitor.json).
 
 | CLI environment variable | Meaning / default |
 | --- | --- |
@@ -138,7 +138,7 @@ Default demo: [FakeREST API](https://fakerestapi.azurewebsites.net/index.html). 
 | `MONITOR_MAX_LOGS`, `MONITOR_LOG_RETENTION_DAYS` | `2000`, `7` |
 | `MONITOR_TLS_CA_FILE` | Optional PEM CA file for internal TLS |
 
-CLI flags override environment variables. Library options are explicit; only storage directory/key have environment fallback inside the library. `.env` is not auto-loaded; use Node's `--env-file` or the host configuration loader. See [.env.example](.env.example).
+CLI flags override environment variables. Library options are explicit; only storage directory/key have environment fallback inside the library. `.env` is not auto-loaded; use Node's `--env-file` or the host configuration loader. See [.env.example](https://github.com/alirezashon/money-tour/blob/main/.env.example).
 
 ## Verify the source
 
@@ -158,4 +158,4 @@ Version 0.3 data and keys remain usable. Logs added in 0.4 persist across restar
 
 ## Join the project
 
-Improvements to checks, accessibility, translations and documentation are welcome. Open an issue with a reproducible example or follow the [contribution guide](CONTRIBUTING.md) to submit a pull request.
+Improvements to checks, accessibility, translations and documentation are welcome. Open an issue with a reproducible example or follow the [contribution guide](https://alirezashon.github.io/money-tour/docs/contribute/) to submit a pull request.

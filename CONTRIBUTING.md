@@ -1,6 +1,6 @@
 # Customize and contribute
 
-The source and dashboard are MIT-licensed. You may inspect, modify, redistribute and use them commercially subject to the license. The package archive includes `src/`, documentation, TypeScript config and the build script. Keep the lockfile when working from the repository for reproducible dependency installation.
+The source and dashboard are MIT-licensed. You may inspect, modify, redistribute and use them commercially subject to the license. The GitHub repository contains `src/`, the documentation, TypeScript configuration and build scripts. Keep the lockfile when working from the repository for reproducible dependency installation.
 
 1. Install Node.js 22.17 or newer and run `npm ci` from the source repository (or `npm install` when working from an archive without its lockfile).
 2. Change server behavior in `src/server.ts`, service behavior in `src/index.ts`/`src/core/`, or UI in `src/ui/`.
