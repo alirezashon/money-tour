@@ -33,7 +33,11 @@ test('mounted monitor leaves host routes, headers and POST bodies intact', async
     for (const route of ['/', '/status', '/app.js', '/styles.css', '/theme.js', '/healthz', '/api/config']) assert.equal((await fetch(base + route)).status, 200, route);
     const html = await (await fetch(base + '/')).text();
     assert.ok(html.includes(`content="${monitor.basePath}"`));
-    assert.ok(html.includes(`src="${monitor.basePath}/app.js"`));
+    for (const asset of ['app.js', 'styles.css']) {
+      const url = html.match(new RegExp('(?:src|href)="([^"]*/' + asset.replace('.', '\\.') + '\\?v=[a-f0-9]{12})"'))?.[1];
+      assert.equal(url?.split('?')[0], monitor.basePath + '/' + asset);
+      assert.equal((await fetch(new URL(url, base))).status, 200);
+    }
     assert.ok(!html.includes('__MONITOR_BASE_PATH__'));
     const config = (await (await fetch(base + '/api/config')).json()).data;
     assert.equal(config.basePath, monitor.basePath);
