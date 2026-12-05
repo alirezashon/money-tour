@@ -18,7 +18,7 @@ try {
   } });
   if (values.version) { console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version); process.exit(0); }
   if (values.help) {
-    console.log(`swagger-monitor [serve|check] [options]
+    console.log(`money-tour (alias: swagger-monitor) [serve|check] [options]
 
 serve  Start the multilingual dashboard (default).
 check  Run one manual probe (--probe-file) or read-only OpenAPI operation.
@@ -100,7 +100,7 @@ Use Node --env-file for optional .env loading.`);
     const shutdown = async () => { if (closing) return; closing = true; await app.close(); };
     process.once('SIGINT', () => void shutdown());
     process.once('SIGTERM', () => void shutdown());
-  } else throw new Error('Unknown command. Run swagger-monitor --help.');
+  } else throw new Error('Unknown command. Run money-tour --help.');
 } catch {
   // Never echo user input, URLs, access tokens or environment values in errors.
   console.error('Swagger Monitor failed. Check the command options, document availability and storage configuration. Run --help for usage.');

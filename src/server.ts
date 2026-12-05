@@ -106,7 +106,7 @@ function createHandler(options: HandlerOptions) {
       }
       const identity = options.authorize ? await options.authorize(request) : authenticated(request) ? {subject:'admin',permissions:['read','run','manage'] as MonitorPermission[]} : null;
       const publicStatus=options.publicStatus ?? !options.authorize;
-      const isPublic = publicStatus && (['/status','/api/config','/api/monitor/status','/api/monitor/public-spec'].includes(path)||/^\/(?:theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.woff2)$/.test(path));
+      const isPublic = publicStatus && (['/status','/api/config','/api/monitor/status','/api/monitor/public-spec'].includes(path)||/^\/(?:money-tour\.webp|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.woff2)$/.test(path));
       if(options.authorize&&!identity&&!isPublic) {
         if(options.onUnauthorized){await options.onUnauthorized(request,response);return true;}
         throw new HttpError('کلید دسترسی لازم است.',401);
@@ -201,11 +201,11 @@ function createHandler(options: HandlerOptions) {
       if (method !== 'GET' && method !== 'HEAD') throw new HttpError('روش درخواست مجاز نیست.', 405);
       if(path==='/status'&&!isPublic)requirePermission('read');
       const asset = ['/', '/status','/logs'].includes(path) ? '/index.html' : path;
-      if (!/^\/(?:index\.html|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.woff2)$/.test(asset)) throw new HttpError('پرونده پیدا نشد.', 404);
+      if (!/^\/(?:index\.html|money-tour\.webp|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.woff2)$/.test(asset)) throw new HttpError('پرونده پیدا نشد.', 404);
       let body: Buffer;
       try { body = await readFile(new URL(`./public${asset}`, import.meta.url)); } catch { throw new HttpError('پرونده پیدا نشد.', 404); }
       if (asset === '/index.html') body = Buffer.from(body.toString('utf8').replaceAll('__MONITOR_BASE_PATH__', basePath).replaceAll('__MONITOR_LANGUAGE__', options.defaultLanguage === 'en' || options.defaultLanguage === 'ar' ? options.defaultLanguage : 'fa'));
-      response.setHeader('content-type', ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' } as Record<string, string>)[extname(asset)] ?? 'application/octet-stream');
+      response.setHeader('content-type', ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp' } as Record<string, string>)[extname(asset)] ?? 'application/octet-stream');
       response.end(method === 'HEAD' ? undefined : body);
       return true;
     } catch (error) {
