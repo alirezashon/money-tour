@@ -1,4 +1,6 @@
 export const suiteMessages: Record<string, readonly [string,string]> = {
+  "وضعیت":["Status", "الحالة"],
+  "همه":["All", "الكل"],
   "نمای شیفت":["Shift overview", "نظرة على الوردية"],
   "فضای کاری":["Workspace", "مساحة العمل"],
   "هیچ پایش فعالی نتیجهٔ ناموفق ندارد.":["No enabled monitor has a failing result.", "لا توجد نتيجة فاشلة لفحص نشط."],
