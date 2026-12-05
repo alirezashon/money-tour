@@ -1,12 +1,10 @@
 # شروع با مانی‌تور
 
-با Node.js نسخهٔ ۲۲٫۱۷ یا بالاتر، سورس را بگیرید و داشبورد را روی سیستم خودتان اجرا کنید.
+در پروژه‌ای با Node.js نسخهٔ ۲۲٫۱۷ یا بالاتر، [پکیج مانی‌تور](https://www.npmjs.com/package/money-tour) را نصب کنید و داشبورد را اجرا کنید.
 
 ```sh
-git clone https://github.com/alirezashon/money-tour.git
-cd money-tour
-npm ci
-npm start -- serve --language fa --port 4310
+npm install money-tour
+npx money-tour serve --language fa --port 4310
 ```
 
 داشبورد در [مسیر محلی مانیتور](http://127.0.0.1:4310/monitor/) باز می‌شود. برای استفاده در پنل موجود، [راهنمای احراز هویت و اتصال](integration.md) را بخوانید.
@@ -22,13 +20,14 @@ npm start -- serve --language fa --port 4310
 ## اجرای یک‌باره در ترمینال
 
 ```sh
-node dist/cli.js check --probe-file examples/http-monitor.json
+npx money-tour check --probe-file node_modules/money-tour/examples/http-monitor.json
 ```
 
 ## اجرای سایت مستندات
 
 ```sh
-cd website
+git clone https://github.com/alirezashon/money-tour.git
+cd money-tour/website
 npm ci
 npm run dev
 ```

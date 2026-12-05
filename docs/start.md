@@ -1,12 +1,10 @@
 # Getting started
 
-Money Tour requires Node.js 22.17 or later. Start with the standalone dashboard or [mount it in an existing admin application](integration.md).
+Money Tour requires Node.js 22.17 or later. Install the [npm package](https://www.npmjs.com/package/money-tour) in your project to run the standalone dashboard or [mount it in an existing admin application](integration.md).
 
 ```sh
-git clone https://github.com/alirezashon/money-tour.git
-cd money-tour
-npm ci
-npm start -- serve --port 4310
+npm install money-tour
+npx money-tour serve --port 4310
 ```
 
 Open [the local dashboard](http://127.0.0.1:4310/monitor/). English is the default. The language menu also offers Persian and Arabic. To set the initial language for your deployment, configure `defaultLanguage` or pass `--language fa` or `--language ar` to the CLI. The dashboard remembers each browser's choice.
@@ -28,15 +26,16 @@ Open the Swagger builder, enter the URL of an OpenAPI document or Swagger UI, an
 ## Run one check from a terminal
 
 ```sh
-node dist/cli.js check --probe-file examples/http-monitor.json
+npx money-tour check --probe-file node_modules/money-tour/examples/http-monitor.json
 ```
 
 ## Run the documentation site
 
-From the repository root:
+Clone the repository to work on the documentation site.
 
 ```sh
-cd website
+git clone https://github.com/alirezashon/money-tour.git
+cd money-tour/website
 npm ci
 npm run dev
 ```
