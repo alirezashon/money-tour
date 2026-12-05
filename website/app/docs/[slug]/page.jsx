@@ -5,12 +5,22 @@ import path from 'node:path';
 import Markdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import {guides,translatedGuides} from '../../guides';
+import {pageMetadata} from '../../seo';
 
 const entries=[...guides,...translatedGuides];
 const repo='https://github.com/alirezashon/money-tour/blob/main/';
 const publicDir='website/public/';
 export const dynamicParams=false;
 export function generateStaticParams(){return entries.map(([slug])=>({slug}))}
+
+export async function generateMetadata({params}) {
+  const {slug} = await params;
+  const entry = entries.find(([id]) => id === slug);
+  if (!entry) notFound();
+  const language = slug.endsWith('-fa') ? 'fa' : 'en';
+  const brand = language === 'fa' ? 'مانی‌تور' : 'Money Tour';
+  return pageMetadata('docs/'+slug+'/', entry[1]+' | '+brand, entry[2], language);
+}
 
 export default async function Guide({params}){
   const {slug}=await params;
