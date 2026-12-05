@@ -40,7 +40,7 @@ check  Run one manual probe (--probe-file) or read-only OpenAPI operation.
 --file-root PATH   Permit file/disk checks within this root; repeatable
 --system          Enable system resource probes
 --ping            Enable ICMP through the system ping executable
---language LANG   Default language: fa, en or ar
+--language LANG   Dashboard language: en (default), fa or ar
 --max-logs COUNT   Maximum retained log entries (default: 2000)
 --retention-days N Log retention in days (default: 7)
 
@@ -95,7 +95,7 @@ Use Node --env-file for optional .env loading.`);
       specUrl, dataDir: values['data-dir'], accessToken: process.env.MONITOR_ACCESS_TOKEN,
       defaultLanguage: (values.language ?? process.env.MONITOR_LANGUAGE) as 'fa'|'en'|'ar'|undefined,
     });
-    console.log(`Swagger Monitor ready at ${app.url}`);
+    console.log(`Money Tour ready at ${app.url}`);
     let closing = false;
     const shutdown = async () => { if (closing) return; closing = true; await app.close(); };
     process.once('SIGINT', () => void shutdown());
@@ -103,6 +103,6 @@ Use Node --env-file for optional .env loading.`);
   } else throw new Error('Unknown command. Run money-tour --help.');
 } catch {
   // Never echo user input, URLs, access tokens or environment values in errors.
-  console.error('Swagger Monitor failed. Check the command options, document availability and storage configuration. Run --help for usage.');
+  console.error('Money Tour failed. Check the command options, document availability and storage configuration. Run --help for usage.');
   process.exitCode = 1;
 }

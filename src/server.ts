@@ -59,6 +59,7 @@ function record(value: unknown): Record<string, unknown> {
 
 function createHandler(options: HandlerOptions) {
   const basePath = normalizeBasePath(options.basePath);
+  const language = options.defaultLanguage === 'fa' || options.defaultLanguage === 'ar' ? options.defaultLanguage : 'en';
   let publicOrigin: string | undefined;
   if (options.publicOrigin) {
     const origin = new URL(options.publicOrigin);
@@ -204,7 +205,7 @@ function createHandler(options: HandlerOptions) {
       if (!/^\/(?:index\.html|money-tour\.webp|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.woff2)$/.test(asset)) throw new HttpError('پرونده پیدا نشد.', 404);
       let body: Buffer;
       try { body = await readFile(new URL(`./public${asset}`, import.meta.url)); } catch { throw new HttpError('پرونده پیدا نشد.', 404); }
-      if (asset === '/index.html') body = Buffer.from(body.toString('utf8').replaceAll('__MONITOR_BASE_PATH__', basePath).replaceAll('__MONITOR_LANGUAGE__', options.defaultLanguage === 'en' || options.defaultLanguage === 'ar' ? options.defaultLanguage : 'fa'));
+      if (asset === '/index.html') body = Buffer.from(body.toString('utf8').replaceAll('__MONITOR_BASE_PATH__', basePath).replaceAll('__MONITOR_LANGUAGE__', language).replaceAll('__MONITOR_DIRECTION__', language === 'en' ? 'ltr' : 'rtl'));
       response.setHeader('content-type', ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp' } as Record<string, string>)[extname(asset)] ?? 'application/octet-stream');
       response.end(method === 'HEAD' ? undefined : body);
       return true;
