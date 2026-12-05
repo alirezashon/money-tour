@@ -4,7 +4,7 @@
 
 ```js
 import {createServer} from 'node:http';
-import {createMonitorHandler} from '@hakbarezoghli/swagger-monitor/server';
+import {createMonitorHandler} from 'money-tour/server';
 const monitor = createMonitorHandler({
   basePath: '/monit', dataDir: '/var/lib/my-admin/monitor',
   authorize: async req => {

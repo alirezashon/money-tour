@@ -51,7 +51,7 @@ Logs include time, event, monitor ID/name, actor, status, latency and numeric me
 Supply `storage` to replace the entire default file implementation. The custom adapter owns persistence, encryption, access controls, backups and consistency. No local data/key files are created in this mode.
 
 ```ts
-import type {MonitorData} from '@hakbarezoghli/swagger-monitor';
+import type {MonitorData} from 'money-tour';
 interface MonitorStorage {
   read(): Promise<MonitorData | null>;
   write(data: MonitorData): Promise<void>;
@@ -66,7 +66,7 @@ Use your existing PostgreSQL/MySQL/Redis/other driver and its transaction/lock f
 For intentionally temporary tests/sessions:
 
 ```js
-import {createMemoryStorage, createMonitorService} from '@hakbarezoghli/swagger-monitor';
+import {createMemoryStorage, createMonitorService} from 'money-tour';
 const storage = createMemoryStorage();
 const monitor = createMonitorService({storage});
 ```
