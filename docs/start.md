@@ -1,31 +1,39 @@
-# شروع با مانی‌تور
+# Getting started
 
-با Node.js نسخهٔ ۲۲٫۱۷ یا بالاتر، سورس را بگیرید و داشبورد را روی سیستم خودتان اجرا کنید.
+Money Tour requires Node.js 22.17 or later. Start with the standalone dashboard or [mount it in an existing admin application](integration.md).
 
 ```sh
 git clone https://github.com/alirezashon/money-tour.git
 cd money-tour
 npm ci
-npm start -- serve --language fa --port 4310
+npm start -- serve --port 4310
 ```
 
-داشبورد در [مسیر محلی مانیتور](http://127.0.0.1:4310/monitor/) باز می‌شود. برای استفاده در پنل موجود، [راهنمای احراز هویت و اتصال](integration.md) را بخوانید.
+Open [the local dashboard](http://127.0.0.1:4310/monitor/). English is the default. The language menu also offers Persian and Arabic. To set the initial language for your deployment, configure `defaultLanguage` or pass `--language fa` or `--language ar` to the CLI. The dashboard remembers each browser's choice.
 
-## اولین بررسی
+## Run your first check
 
-۱. «ثبت دستی پایش» را باز کنید، HTTP را انتخاب کنید و نشانی health سرویس خود را وارد کنید.
+1. Choose **Manual monitor** in the workspace and select HTTP. Enter the health endpoint of a service you operate.
+2. Set the expected status, timeout and check interval. Run a preview to send a real request. Save the monitor to start scheduled checks.
+3. Open the live view to see its response time and result. Open the audit logs to find previous checks.
 
-۲. وضعیت مورد انتظار، مهلت پاسخ و فاصلهٔ بررسی را تعیین کنید. «اجرای پیش‌نمایش» همان درخواست را به سرویس می‌فرستد. بعد از تأیید نتیجه «ذخیره و شروع» را بزنید.
+![Manual monitor setup, protocol selection and parameters](../website/public/screens/manual.webp)
 
-۳. «جریان زندهٔ پایش» نتیجه و مدت اجرای بررسی را نشان می‌دهد. برای دیدن اتفاق‌های قبلی «لاگ‌ها» را باز کنید.
+## Import an existing API
 
-## اجرای یک‌باره در ترمینال
+Open the Swagger builder, enter the URL of an OpenAPI document or Swagger UI, and choose a read-only operation. Supply its required parameters, preview the request and save the monitor.
+
+![OpenAPI workbench with an example specification](../website/public/screens/openapi.webp)
+
+## Run one check from a terminal
 
 ```sh
 node dist/cli.js check --probe-file examples/http-monitor.json
 ```
 
-## اجرای سایت مستندات
+## Run the documentation site
+
+From the repository root:
 
 ```sh
 cd website
@@ -33,4 +41,6 @@ npm ci
 npm run dev
 ```
 
-راهنما در [پورت پیش‌فرض سایت](http://localhost:3000/) باز می‌شود. برای میزبانی ایستا، دستور `npm run build` را در همین پوشه اجرا کنید و پوشهٔ `out` را روی وب‌سرور قرار دهید.
+Open [the local site](http://localhost:3000/). To deploy a static copy, run `npm run build` in the website directory and serve its `out` folder.
+
+[راهنمای فارسی](start.fa.md)
