@@ -2,7 +2,7 @@
 
 ![Money Tour fishing net, coins and servers](brand/money-tour.webp)
 
-[Getting started](docs/start.md) · [Operator guide](docs/operations.md) · [Documentation website](https://alirezashon.github.io/money-tour/) · [Contribute](CONTRIBUTING.md)
+[npm package](https://www.npmjs.com/package/money-tour) · [Getting started](docs/start.md) · [Operator guide](docs/operations.md) · [Documentation website](https://alirezashon.github.io/money-tour/) · [Contribute](CONTRIBUTING.md)
 
 Install one npm package in your existing **Node.js admin application** and manage service health from your own `/monitor` route. Manual monitors work without Swagger; OpenAPI import is also included. No separate monitoring server, database, hosted account or dashboard service is required for the built-in checks.
 
@@ -24,14 +24,16 @@ These are screenshots from a running instance with sample services. Open a scree
 
 ## Install
 
-From the GitHub source:
+Run these commands in your Node.js project.
 
 ```sh
-npm install github:alirezashon/money-tour
+npm install money-tour
 npx money-tour serve --port 4310
 ```
 
-Open http://127.0.0.1:4310/monitor/. For a checkout, run `npm ci` and `npm start`. The standalone CLI listens on loopback by default. Use your admin's verified session when embedding the dashboard.
+Open the [local dashboard](http://127.0.0.1:4310/monitor/). The standalone CLI listens on loopback by default. Use your admin's verified session when embedding the dashboard.
+
+To install from GitHub, run `npm install github:alirezashon/money-tour`. To develop from a source checkout, run `npm ci` and `npm start`.
 
 The archive includes the built dashboard, library, TypeScript declarations, source, build script, documentation and MIT license. Runtime dependencies are `ws` and `yaml`; React, icons, styles and local fonts are bundled. The host does not need to install React or a CSS framework.
 
