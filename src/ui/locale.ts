@@ -3,7 +3,7 @@ import { messages } from './messages';
 export type Language = 'fa' | 'en' | 'ar';
 export const languages = ['fa', 'en', 'ar'] as const;
 export const localeNames = { fa: 'fa-IR', en: 'en-GB', ar: 'ar-u-nu-arab' } as const;
-export function resolveLanguage(value: unknown): Language { return value === 'en' || value === 'ar' ? value : 'fa'; }
+export function resolveLanguage(value: unknown): Language { return value === 'fa' || value === 'ar' ? value : 'en'; }
 export function direction(language: Language) { return language === 'en' ? 'ltr' : 'rtl'; }
 type Values = Record<string, string | number>;
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

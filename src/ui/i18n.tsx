@@ -8,7 +8,7 @@ function createLocale(language: Language) {
     message: (value: string) => translateMessage(language, value),
   };
 }
-const I18nContext = createContext({ ...createLocale('fa'), setLanguage: (_value: Language) => {} });
+const I18nContext = createContext({ ...createLocale('en'), setLanguage: (_value: Language) => {} });
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => resolveLanguage(document.documentElement.lang));
   const locale = useMemo(() => createLocale(language), [language]);
