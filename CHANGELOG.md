@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- Open Swagger monitor setup in a keyboard-accessible dialog when an operation is selected. Preview and save stay visible while the form scrolls on smaller screens.
+- Keep the operation list when changing method filters and ignore superseded requests when switching documents.
+
 ## 0.5.1
 
 - Default the dashboard and documentation site to English. The dashboard keeps saved language choices and supports Persian and Arabic.
