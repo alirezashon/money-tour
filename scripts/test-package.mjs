@@ -21,10 +21,10 @@ try {
   await writeFile(join(temporary, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
   npm(['install', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', join(temporary, packed.filename)], temporary);
   await writeFile(join(temporary, 'check.mjs'), `import assert from 'node:assert/strict';
-import { createMonitorService, createMemoryStorage, parseOpenApiDocument } from '@hakbarezoghli/swagger-monitor';
-import { createMonitorServer } from '@hakbarezoghli/swagger-monitor/server';
+import { createMonitorService, createMemoryStorage, parseOpenApiDocument } from 'money-tour';
+import { createMonitorServer } from 'money-tour/server';
 import {createRequire} from 'node:module';
-assert.equal(typeof createRequire(import.meta.url)('@hakbarezoghli/swagger-monitor/server').createMonitorHandler,'function');
+assert.equal(typeof createRequire(import.meta.url)('money-tour/server').createMonitorHandler,'function');
 assert.equal(typeof createMonitorService, 'function');
 assert.equal(parseOpenApiDocument({openapi:'3.0.0', paths:{}}, 'https://example.com/openapi.json').operations.length, 0);
 const app = await createMonitorServer({port:0, scheduler:false, dataDir:'./store'});
@@ -34,7 +34,7 @@ const saved=await service.create({name:'Installed custom probe',probe:{type:'cus
 console.log('Installed package imports and dashboard passed.');`);
   const consumer = spawnSync(process.execPath, ['check.mjs'], { cwd: temporary, encoding: 'utf8' });
   assert.equal(consumer.status, 0, consumer.stderr);
-  const cli = spawnSync(process.execPath, [join(temporary, 'node_modules', '@hakbarezoghli', 'swagger-monitor', 'dist', 'cli.js'), '--help'], { encoding: 'utf8' });
+  const cli = spawnSync(process.execPath, [join(temporary, 'node_modules', 'money-tour', 'dist', 'cli.js'), '--help'], { encoding: 'utf8' });
   assert.equal(cli.status, 0);
   assert.ok(cli.stdout.includes('swagger-monitor'));
   await mkdir('output', { recursive: true });
