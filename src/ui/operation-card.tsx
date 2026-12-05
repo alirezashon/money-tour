@@ -124,6 +124,7 @@ export function OperationCard({
           <div className="mt-3 flex justify-end">
             <button
               type="button"
+              aria-haspopup={safe ? "dialog" : undefined}
               disabled={!safe}
               onClick={() => onSelect(operation)}
               title={

@@ -1,7 +1,7 @@
 import { OperatorNav, IncidentQueue, useOperatorView } from './operator-sections';
 import { useI18n } from "./i18n";
 import { appPath } from './paths';
-import { CommandProvider, CommandDock, DockActions } from './command-dock';
+import { CommandProvider, CommandDock } from './command-dock';
 import { ManualMonitor } from './manual-monitor';
 import { MonitorSettings } from './monitor-settings';
 import { useRuntime } from './runtime';
@@ -32,7 +32,7 @@ import {
   Waypoints,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCriticalActionConfirmation } from "./confirmation";
 import { isSafeMethod, OperationCard } from "./operation-card";
 import { useLiveMonitors } from "./use-live-monitors";
@@ -261,6 +261,38 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
   } | null>(null);
   const [copied, setCopied] = useState(false);
   const autoLoadStarted = useRef(false);
+  const specRequest = useRef<AbortController | null>(null);
+  const previewRequest = useRef<AbortController | null>(null);
+  const editor = useRef<HTMLDialogElement>(null);
+  const [editorError, setEditorError] = useState("");
+
+  const closeEditor = useCallback(() => {
+    previewRequest.current?.abort();
+    setPreviewing(false);
+    setSelectedOperation(null);
+    setPreviewState(null);
+    setEditorError("");
+    setBearerToken("");
+    setCustomHeaders([]);
+    setWebhookSecret("");
+  }, []);
+
+  useLayoutEffect(() => {
+    const dialog = editor.current;
+    if (!dialog || !selectedOperation) return;
+    if (creationMode !== 'swagger') {
+      closeEditor();
+      return;
+    }
+    dialog.showModal();
+    return () => dialog.close();
+  }, [selectedOperation, creationMode, closeEditor]);
+
+  useEffect(() => () => {
+    autoLoadStarted.current = false;
+    specRequest.current?.abort();
+    previewRequest.current?.abort();
+  }, []);
 
   const loadMonitors = useCallback(async (quiet = false) => {
     if (!quiet) setLoadingMonitors(true);
@@ -286,6 +318,9 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
   }, [loadMonitors]);
 
   const loadSpecification = useCallback(async () => {
+    specRequest.current?.abort();
+    const request = new AbortController();
+    specRequest.current = request;
     setError("");
     setNotice("");
     setLoadingSpec(true);
@@ -293,42 +328,34 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
     setSelectedOperation(null);
     setPreviewState(null);
     try {
-      const url = surfaceUrl(docsUrl, surface);
+      const url = docsUrl.trim();
       const loaded = await api<OpenApiDocument>(
         `/api/monitor/spec?url=${encodeURIComponent(url)}`,
+        { signal: request.signal },
       );
+      if (request.signal.aborted) return;
       setDocument(loaded);
       setNotice(`قرارداد ${loaded.title} بارگذاری شد.`);
       setTagFilter("all");
       setVisibleCount(8);
-      try {
-        const server =
-          loaded.servers[0]?.url || new URL(loaded.sourceUrl).origin;
-        setServerUrl(
-          new URL(server, loaded.specUrl)
-            .toString()
-            .replace(/\/$/, ""),
-        );
-      } catch {
-        setServerUrl(new URL(loaded.sourceUrl).origin);
-      }
     } catch (caught) {
+      if (request.signal.aborted) return;
       setError(
         caught instanceof Error
           ? caught.message
           : "قرارداد Swagger دریافت نشد.",
       );
     } finally {
-      setLoadingSpec(false);
+      if (!request.signal.aborted) setLoadingSpec(false);
     }
-  }, [docsUrl, surface]);
+  }, [docsUrl]);
 
   useEffect(() => {
     if(creationMode!=='swagger')return;
-    if (autoLoadStarted.current) return;
+    if (autoLoadStarted.current || !defaultDocsUrl.trim()) return;
     autoLoadStarted.current = true;
     void loadSpecification();
-  }, [loadSpecification,creationMode]);
+  }, [loadSpecification,creationMode,defaultDocsUrl]);
 
   const tags = useMemo(() => {
     const operations = (document?.operations ?? []).filter((operation) =>
@@ -414,27 +441,29 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
     previewState && previewState.key === draftKey,
   );
   const chooseOperation = (operation: MonitorOperation) => {
+    if (!document || !isSafeMethod(operation.method)) return;
     setSelectedOperation(operation);
-    setServerUrl(operation.serverUrl ?? document?.servers[0]?.url ?? "");
+    const server = operation.serverUrl || document.servers[0]?.url || new URL(document.sourceUrl).origin;
+    setServerUrl(new URL(server, document.specUrl).href.replace(/\/$/, ""));
     setPathValues(makePathParameters(operation));
     setQueryValues(makeQueryParameters(operation));
     setMonitorName(operation.summary || operation.path);
     setBearerToken("");
     setCustomHeaders([]);
+    setWebhookUrl("");
+    setWebhookSecret("");
+    setCopied(false);
+    setEditorError("");
     setPreviewState(null);
     setNotice("");
     setError("");
-    window.setTimeout(() => {
-      window.document.getElementById("monitor-builder")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }, 10);
   };
 
   const runPreview = async () => {
     if (!draft) return;
-    setError("");
+    const request = new AbortController();
+    previewRequest.current = request;
+    setEditorError("");
     setNotice("");
     setPreviewing(true);
     try {
@@ -443,22 +472,22 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
         {
           method: "POST",
           body: JSON.stringify(draft),
+          signal: request.signal,
         },
       );
-      setPreviewState({ key: draftKey, result: result.result });
-      setNotice("پیش‌نمایش اجرا شد؛ ساختار درخواست آمادهٔ بررسی است.");
+      if (!request.signal.aborted) setPreviewState({ key: draftKey, result: result.result });
     } catch (caught) {
-      setError(
+      if (!request.signal.aborted) setEditorError(
         caught instanceof Error ? caught.message : "پیش‌نمایش اجرا نشد.",
       );
     } finally {
-      setPreviewing(false);
+      if (!request.signal.aborted) setPreviewing(false);
     }
   };
 
   const saveMonitor = async () => {
     if (!draft || !previewIsCurrent) {
-      setError("ابتدا پیش‌نمایش همین تنظیمات را اجرا کنید.");
+      setEditorError("ابتدا پیش‌نمایش همین تنظیمات را اجرا کنید.");
       return;
     }
     if (!(await confirm({
@@ -468,6 +497,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
     }))) return;
     setError("");
     setNotice("");
+    setEditorError("");
     setSaving(true);
     try {
       const created = await api<MonitorView>("/api/monitor", {
@@ -479,13 +509,9 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
         ...current.filter((monitor) => monitor.id !== created.id),
       ]);
       setNotice("پایش ذخیره شد و بررسی نخست اجرا شد.");
-      setSelectedOperation(null);
-      setPreviewState(null);
-      setBearerToken("");
-      setCustomHeaders([]);
-      setWebhookSecret("");
+      closeEditor();
     } catch (caught) {
-      setError(
+      setEditorError(
         caught instanceof Error ? caught.message : "ذخیرهٔ پایش انجام نشد.",
       );
     } finally {
@@ -805,7 +831,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
       </section>
 
       <ManualMonitor active={creationMode==='manual'} onCreated={monitor=>setMonitors(current=>[monitor,...current.filter(item=>item.id!==monitor.id)])}/>
-      <div hidden={creationMode!=='swagger'} className="swagger-builder-wrap"><div id="swagger-workbench" className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
+      <div hidden={creationMode!=='swagger'} className="swagger-builder-wrap"><div id="swagger-workbench" className="min-w-0">
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -826,13 +852,15 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                 </a>
               ) : null}
             </div>
-            <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_180px_auto]">
+            <div className="swagger-source-controls mt-4">
               <label className="block min-w-0">
                 <span className="mb-1 block text-[10px] font-bold text-slate-500">
                   {t("نشانی Swagger (قابل تغییر)")}</span>
                 <input
                   value={docsUrl}
                   onChange={(event) => {
+                    specRequest.current?.abort();
+                    setLoadingSpec(false);
                     setDocsUrl(event.target.value);
                     setDocument(null);
                     setSelectedOperation(null);
@@ -855,9 +883,6 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                     );
                     setTagFilter("all");
                     setVisibleCount(8);
-                    setDocument(null);
-                    setSelectedOperation(null);
-                    setPreviewState(null);
                   }}
                   className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-violet-400"
                 >
@@ -975,15 +1000,21 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
           )}
         </section>
 
-        <aside
+        <dialog
+          ref={editor}
           id="monitor-builder"
-          className="min-w-0 scroll-mt-5 rounded-2xl border border-slate-200 bg-white shadow-sm"
+          aria-labelledby="swagger-setup-title"
+          className="swagger-setup rounded-2xl border border-slate-200 bg-white"
+          onCancel={event => { event.preventDefault(); if (!saving) closeEditor(); }}
         >
-          <div className="border-b border-slate-100 p-4">
-            <h2 className="flex items-center gap-2 text-sm font-black text-slate-900">
+          {selectedOperation && draft && <>
+          <header className="swagger-setup-header border-b border-slate-100 p-4">
+            <h2 id="swagger-setup-title" className="flex items-center gap-2 text-sm font-black text-slate-900">
               <Activity className="size-4 text-violet-700" /> {t("تنظیم پایش")}</h2>
-            {selectedOperation ? (
-              <div className="mt-3 rounded-xl bg-slate-50 p-3">
+            <button type="button" className="swagger-close" onClick={closeEditor} disabled={saving} aria-label={t("انصراف")}><X size={18}/></button>
+          </header>
+          <div className="swagger-setup-body space-y-4 p-4">
+              <div className="rounded-xl bg-slate-50 p-3">
                 <div className="flex items-center gap-2">
                   <span className="rounded-md bg-emerald-100 px-2 py-1 font-mono text-[10px] font-black text-emerald-800">
                     {selectedOperation.method}
@@ -999,15 +1030,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                   {selectedOperation.summary}
                 </p>
               </div>
-            ) : (
-              <p className="mt-2 text-[11px] leading-6 text-slate-500">
-                {t("از هر عملیات خواندنی در Swagger روی «ساخت پایش» بزنید.")}</p>
-            )}
-          </div>
-
-          {draft && selectedOperation ? (
-            <div className="space-y-4 p-4">
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              <div className="swagger-setup-fields">
                 <Field label={t("نام پایش")}>
                   <input
                     value={monitorName}
@@ -1304,7 +1327,10 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                 </div>
               ) : null}
 
-              <DockActions active={creationMode==='swagger'} busy={previewing||saving}><div className="dock-editor-copy"><strong>{t('ساخت از Swagger')}</strong><small>{previewIsCurrent?t('آمادهٔ ذخیره'):t('ابتدا پیش‌نمایش همین تنظیمات را اجرا کنید.')}</small></div><div className="dock-buttons">
+          </div>
+          <footer className="swagger-setup-footer border-t border-slate-100 p-4">
+              {editorError && <p role="alert" className="suite-error">{message(editorError)}</p>}
+              <div className="swagger-setup-actions">
                 <button
                   type="button"
                   onClick={() => void runPreview()}
@@ -1331,28 +1357,10 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                   )}
                   {saving ? t("در حال ذخیره") : t("ذخیره و شروع")}
                 </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedOperation(null);
-                  setPreviewState(null);
-                }}
-                className="w-full py-1 text-[10px] text-slate-400 hover:text-slate-700"
-              >
-                {t("لغو انتخاب")}</button></div></DockActions>
-            </div>
-          ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-                <Plus className="size-5" />
               </div>
-              <p className="mt-3 text-xs font-bold text-slate-700">
-                {t("عملیاتی انتخاب نشده")}</p>
-              <p className="mt-1 max-w-[260px] text-[10px] leading-6 text-slate-500">
-                {t("برای شروع، یکی از درخواست‌های GET، HEAD یا OPTIONS را از فهرست مستندات باز کنید.")}</p>
-            </div>
-          )}
-        </aside>
+          </footer>
+          </>}
+        </dialog>
       </div></div>
 
 

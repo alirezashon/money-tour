@@ -310,3 +310,44 @@ summary::-webkit-details-marker { display: none; }
 :root[data-theme="light"]{--accent:#136451;--accent-strong:#126e59;--accent-soft:#15735110;--accent-line:#42867544;--page:#f1f6f2;--surface:#fff;--surface-raised:#eaf3ed;--surface-soft:#f5f8f4;--line:#cbd9d1;--line-soft:#dae5de}
 .operator-nav a[aria-current]{border-inline-start:3px solid var(--accent)}
 .primary-action,.dock-buttons .primary-action{background:var(--accent-strong);color:white}.brand strong span{color:var(--accent)}
+
+.swagger-source-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.swagger-source-controls label:first-child { flex: 2 1 20rem; }
+.swagger-source-controls label:nth-child(2) { flex: 1 1 11rem; min-width: 0; }
+.swagger-source-controls button { flex: 0 0 auto; white-space: nowrap; }
+.monitor-app .swagger-setup {
+  width: min(48rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+}
+.swagger-setup[open] { display: flex; flex-direction: column; }
+html:has(.swagger-setup[open]) { overflow: hidden; }
+.swagger-setup-header, .swagger-setup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.swagger-setup-header, .swagger-setup-footer { flex: none; }
+.swagger-close { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: .5rem; }
+.swagger-close:hover, .swagger-close:focus-visible { background: var(--surface-raised); }
+.swagger-setup-body { min-height: 0; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+.swagger-setup-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.swagger-setup .field-input { display: block; width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: .5rem; padding: .45rem .65rem; font-size: .8rem; }
+.swagger-setup-actions { flex-wrap: wrap; justify-content: flex-end; }
+.swagger-setup-actions button { flex: 0 0 auto; min-height: 44px; height: auto; padding: .5rem 1rem; white-space: nowrap; }
+.swagger-setup-footer .suite-error { margin: 0 0 .5rem; }
+@media (max-width: 480px) {
+  .swagger-source-controls button, .swagger-setup-actions button { flex: 1 1 auto; }
+  .swagger-setup-header, .swagger-setup-footer { padding: .5rem .75rem; }
+}
