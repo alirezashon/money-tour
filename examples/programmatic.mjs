@@ -1,4 +1,4 @@
-import { createMonitorService } from '@hakbarezoghli/swagger-monitor';
+import { createMonitorService } from 'money-tour';
 
 const monitor = createMonitorService({ dataDir: './.private/monitors' });
 const spec = await monitor.loadSpec('https://fakerestapi.azurewebsites.net/swagger/v1/swagger.json');
