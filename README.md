@@ -1,4 +1,4 @@
-# Money Tour · مانی‌تور
+# Money Tour
 
 ![Money Tour fishing net, coins and servers](brand/money-tour.webp)
 
@@ -7,6 +7,20 @@
 Install one npm package in your existing **Node.js admin application** and manage service health from your own `/monitor` route. Manual monitors work without Swagger; OpenAPI import is also included. No separate monitoring server, database, hosted account or dashboard service is required for the built-in checks.
 
 You own the routes, authentication, permissions, storage, network policy, scheduling and source code. Requires **Node.js 22.17+**, not a browser-only or Edge runtime. Optional ICMP uses the operating system's `ping` executable. Custom adapters use drivers supplied by your application.
+
+The dashboard opens in English. Select Persian or Arabic in the language menu. A saved preference takes priority over the host default.
+
+## Inside the dashboard
+
+These are screenshots from a running instance with sample services. Open a screenshot for the full-size view.
+
+![Shift overview with enabled monitors, response time and an active incident](https://alirezashon.github.io/money-tour/screens/overview.webp)
+
+| Inventory and incident details | Live checks and response times |
+| --- | --- |
+| ![Monitor inventory](https://alirezashon.github.io/money-tour/screens/inventory.webp) | ![Live checks](https://alirezashon.github.io/money-tour/screens/live.webp) |
+
+[Browse all seven dashboard views](https://alirezashon.github.io/money-tour/#screenshots).
 
 ## Install
 
@@ -98,7 +112,7 @@ Private targets require a host-side `allowedHosts` list. File/disk probes requir
 ## Standalone CLI
 
 ```sh
-npx money-tour serve --port 4310 --base-path /monitor --language fa
+npx money-tour serve --port 4310 --base-path /monitor --language en
 npx money-tour check --probe-file ./health-monitor.json
 npx money-tour check --spec https://fakerestapi.azurewebsites.net/swagger/v1/swagger.json --path /api/v1/Activities
 npx money-tour --help

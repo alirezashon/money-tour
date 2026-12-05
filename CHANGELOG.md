@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1
+
+- Default the dashboard and documentation site to English. The dashboard keeps saved language choices and supports Persian and Arabic.
+- Add real screenshots of the seven dashboard views to the website and guides, with previews in the README.
+
+## 0.5.0
+
+- Introduce the Money Tour brand, shift overview, incident queue and filtered monitor inventory.
+- Add the Next.js documentation site and operator guide.
+
 ## 0.4.3
 
 - Prevent host compression middleware from buffering live SSE events when the dashboard is embedded in Next.js or Express.
