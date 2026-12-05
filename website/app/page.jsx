@@ -1,8 +1,16 @@
 import Link from 'next/link';
 import {guides} from './guides';
+import {screens} from './screens';
+
 const base=process.env.NEXT_PUBLIC_BASE_PATH || '';
-export default function Home(){return <main className="home">
-<section className="hero"><div className="hero-copy"><span className="overline" dir="ltr">MONEY TOUR / NODE.JS</span><h1>اتاق کنترل<br/><em>سرویس‌های شما.</em></h1><p>مانی‌تور را در پنل خودتان نصب کنید. وضعیت سرویس‌ها، زمان پاسخ و بررسی‌های ناموفق را زنده ببینید و از همان‌جا دلیل خطا را دنبال کنید.</p><div className="actions"><Link className="button" href="/docs/start">نصب و اولین پایش ←</Link><a href="https://github.com/alirezashon/money-tour">مشاهدهٔ سورس ↗</a></div></div><figure className="brand-print"><img src={base+'/money-tour.webp'} alt="نشان مانی‌تور؛ تور صیادی، بیت‌کوین، دلار و سرور" width="360" height="315"/><figcaption><b>MONEY TOUR</b><span>مانی‌تور</span></figcaption></figure></section>
-<section className="field"><div><span className="overline">راهنمای اپراتور</span><h2>از هشدار تا علت.</h2><p>در نمای شیفت، سرویس نیازمند بررسی را باز کنید. نتیجه و زمان پاسخ را ببینید، یک بررسی اجرا کنید و رویداد آن را در لاگ پیدا کنید.</p><Link href="/docs/operations">گردش کار مسئول شیفت ←</Link></div><div className="specimen"><header><strong>آخرین بررسی سرویس‌ها</strong><small>نمونهٔ نمای شیفت</small></header>{[['API','HTTP','۱۸۰ ms','سالم'],['کش','Redis','۱۲ ms','سالم'],['گواهی درگاه','TLS','۶ روز','نیازمند بررسی']].map(([name,kind,value,state],i)=><div className="sample-row" key={kind}><b>{name}</b><code>{kind}</code><span>{value}</span><small className={i===2?'warn':'ok'}>{state}</small></div>)}</div></section>
-<section id="docs"><h2>راهنمای مانی‌تور</h2><div className="guide-cards">{guides.map(([id,title,description])=><Link key={id} href={'/docs/'+id}><strong>{title}</strong><p>{description}</p><span>←</span></Link>)}</div></section>
-<section id="support" className="support"><div><h2>یک قهوه برای مانی‌تور</h2><p>لینک حمایت مالی بعد از راه‌اندازی حساب در همین بخش قرار می‌گیرد.</p></div><span>به‌زودی</span></section></main>}
+const repo='https://github.com/alirezashon/money-tour';
+
+export default function Home(){
+  return <main className="home">
+    <section className="hero"><div className="hero-copy"><span className="overline">MONEY TOUR / NODE.JS</span><h1>Your service<br/><em>control room.</em></h1><p>Monitor your services inside your own admin app. Follow live checks, investigate failures and see how long each service takes to respond.</p><div className="actions"><Link className="button" href="/docs/start">Run your first check →</Link><a href={repo}>View source ↗</a></div></div><figure className="brand-print"><img src={base+'/money-tour.webp'} alt="A fishing net holding coins above a pair of servers" width="360" height="315"/><figcaption><b>MONEY TOUR</b></figcaption></figure></section>
+    <section className="field"><div><span className="overline">OPERATOR GUIDE</span><h2>Investigate a failed check.</h2><p>Start with the incident queue. Open the service, inspect its latest result and follow the event in the audit log.</p><Link href="/docs/operations">Read the operator guide →</Link></div><a href={base+'/screens/overview.webp'}><img className="product-shot" src={base+'/screens/overview.webp'} alt="Shift overview with one failing service in the incident queue" width="1440" height="980"/></a></section>
+    <section id="screenshots"><h2>Explore the dashboard</h2><p>Actual dashboard views with sample services. Select an image to open it at full size.</p><div className="shot-grid">{screens.map(([id,title,caption])=><figure key={id}><a href={base+'/screens/'+id+'.webp'}><img loading="lazy" className="product-shot" src={base+'/screens/'+id+'.webp'} width="1440" height="980" alt={title+' dashboard screenshot'}/></a><figcaption><strong>{title}</strong><p>{caption}</p></figcaption></figure>)}</div></section>
+    <section id="docs"><h2>Field guide</h2><div className="guide-cards">{guides.map(([id,title,description])=><Link key={id} href={'/docs/'+id}><strong>{title}</strong><p>{description}</p><span>→</span></Link>)}</div></section>
+    <section id="support" className="support"><div><h2>Buy Money Tour a coffee</h2><p>Donations will open once the project has a funding account.</p></div><span>Coming soon</span></section>
+  </main>;
+}
