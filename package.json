@@ -1,16 +1,16 @@
 {
-  "name": "@hakbarezoghli/swagger-monitor",
-  "version": "0.4.3",
-  "description": "Embeddable Node.js monitoring with manual probes, OpenAPI import, host authentication, encrypted logs and a multilingual dashboard",
+  "name": "money-tour",
+  "version": "0.5.0",
+  "description": "Money Tour — an embeddable monitoring console for Node.js with live checks, incident triage and encrypted audit logs",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/feshkalialiakbar-spec/swagger-monitor.git"
+    "url": "git+https://github.com/alirezashon/money-tour.git"
   },
-  "homepage": "https://github.com/feshkalialiakbar-spec/swagger-monitor#readme",
+  "homepage": "https://alirezashon.github.io/money-tour/",
   "bugs": {
-    "url": "https://github.com/feshkalialiakbar-spec/swagger-monitor/issues"
+    "url": "https://github.com/alirezashon/money-tour/issues"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,6 +28,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
+    "money-tour": "./dist/cli.js",
     "swagger-monitor": "./dist/cli.js"
   },
   "files": [
@@ -43,7 +44,8 @@
     "LICENSE",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
-    ".env.example"
+    ".env.example",
+    "brand/money-tour.webp"
   ],
   "engines": {
     "node": ">=22.17.0"
@@ -78,5 +80,14 @@
     "react-dom": "19.2.4",
     "tailwindcss": "4.3.5",
     "typescript": "^5.9.3"
-  }
+  },
+  "keywords": [
+    "monitoring",
+    "uptime",
+    "healthcheck",
+    "openapi",
+    "observability",
+    "dashboard",
+    "self-hosted"
+  ]
 }

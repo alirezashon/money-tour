@@ -1,4 +1,8 @@
-# Swagger Monitor
+# Money Tour · مانی‌تور
+
+![Money Tour fishing net, coins and servers](brand/money-tour.webp)
+
+[Getting started](docs/start.md) · [Operator guide](docs/operations.md) · [Documentation website source](website/) · [Contribute](CONTRIBUTING.md)
 
 Install one npm package in your existing **Node.js admin application** and manage service health from your own `/monitor` route. Manual monitors work without Swagger; OpenAPI import is also included. No separate monitoring server, database, hosted account or dashboard service is required for the built-in checks.
 
@@ -6,30 +10,21 @@ You own the routes, authentication, permissions, storage, network policy, schedu
 
 ## Install
 
-The source is public on [GitHub](https://github.com/feshkalialiakbar-spec/swagger-monitor). Install version **0.4.3** directly from the repository (no npm registry publication required):
+From the GitHub source:
 
 ```sh
-npm install github:feshkalialiakbar-spec/swagger-monitor#v0.4.3
+npm install github:alirezashon/money-tour
+npx money-tour serve --port 4310
 ```
 
-The Git dependency is pinned to a release tag and the exact commit is recorded in the consumer lockfile. npm prepares/builds the dashboard during Git installation. Keep lifecycle scripts enabled for a source-only Git checkout. The final installed package requires only its runtime dependencies. You can also build and install a local archive:
-
-```sh
-# From the package source
-npm ci
-npm run build
-npm pack
-
-# From your admin application, using the actual archive path
-npm install /path/to/hakbarezoghli-swagger-monitor-0.4.3.tgz
-```
+Open http://127.0.0.1:4310/monitor/. For a checkout, run `npm ci` and `npm start`. The standalone CLI listens on loopback by default. Use your admin's verified session when embedding the dashboard.
 
 The archive includes the built dashboard, library, TypeScript declarations, source, build script, documentation and MIT license. Runtime dependencies are `ws` and `yaml`; React, icons, styles and local fonts are bundled. The host does not need to install React or a CSS framework.
 
 ## Use your existing authentication
 
 ```js
-import {createMonitorHandler} from '@hakbarezoghli/swagger-monitor/server';
+import {createMonitorHandler} from 'money-tour/server';
 
 const monitor = createMonitorHandler({
   basePath: '/monitor', // '/monit' and '/tools/monitor' also work
@@ -87,7 +82,7 @@ Assets, fonts, cookies, language/theme preferences and API calls use this prefix
 ## Library without a dashboard
 
 ```js
-import {createMonitorService} from '@hakbarezoghli/swagger-monitor';
+import {createMonitorService} from 'money-tour';
 const monitoring = createMonitorService({dataDir: './.private/monitor'});
 const saved = await monitoring.create({
   name: 'Website health', intervalSeconds: 60, timeoutSeconds: 10,
@@ -103,10 +98,10 @@ Private targets require a host-side `allowedHosts` list. File/disk probes requir
 ## Standalone CLI
 
 ```sh
-npx swagger-monitor serve --port 4310 --base-path /monitor --language fa
-npx swagger-monitor check --probe-file ./health-monitor.json
-npx swagger-monitor check --spec https://fakerestapi.azurewebsites.net/swagger/v1/swagger.json --path /api/v1/Activities
-npx swagger-monitor --help
+npx money-tour serve --port 4310 --base-path /monitor --language fa
+npx money-tour check --probe-file ./health-monitor.json
+npx money-tour check --spec https://fakerestapi.azurewebsites.net/swagger/v1/swagger.json --path /api/v1/Activities
+npx money-tour --help
 ```
 
 Default demo: [FakeREST API](https://fakerestapi.azurewebsites.net/index.html). Local dashboard: `http://127.0.0.1:4310/monitor/`. Binding outside loopback requires authentication. `check` exits 0 for healthy, 1 for failure. [Manual JSON example](examples/http-monitor.json).
@@ -144,3 +139,7 @@ npm run test:package
 Tests cover actual local protocol servers, TLS, deadlines, roles, route isolation, encrypted persistence, shared storage locking, redaction, heartbeat and installed-package imports. Online tests depend on FakeREST/httpbin availability. Reports under `output/` are excluded from the archive.
 
 Version 0.3 data and keys remain usable. Logs added in 0.4 persist across restarts; the live feed keeps 60 events in memory. Scheduling requires a running Node process or the host scheduler calling `runDue()`; a suspended serverless function cannot perform background checks.
+
+## Join the project
+
+Improvements to checks, accessibility, translations and documentation are welcome. Open an issue with a reproducible example or follow the [contribution guide](CONTRIBUTING.md) to submit a pull request.
