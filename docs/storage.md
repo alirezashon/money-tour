@@ -19,6 +19,24 @@ Relative paths resolve from the Node process's current working directory. The se
 | Container | Mount volume at `/data/monitor`; set `MONITOR_STORE_DIR=/data/monitor` |
 | Windows service | `dataDir: 'C:\\ProgramData\\MyAdmin\\monitor'` with service-account ACLs |
 
+### Why do previous monitors and logs appear?
+
+By default, two projects run by the same OS account use the same store. Starting the dashboard on a different port or from another project directory opens the saved monitors and their retained check history. While a scheduler is running, enabled monitors continue to record checks at their configured intervals. The audit log contains Money Tour events such as scheduled checks, previews and configuration changes.
+
+On Ubuntu, a user named `ali` with home directory `/home/ali` gets `/home/ali/.swagger-monitor/monitors.enc`. A service running as another user uses that account's home. For systemd, the service's `User=` setting determines the account. To see the default directory, run this as the same user and with the same environment as the Node process:
+
+```sh
+node -p "require('node:path').join(require('node:os').homedir(), '.swagger-monitor')"
+```
+
+To give one project its own history, set a dedicated directory on each launch. This example creates a separate store on its first write and leaves the existing history in place:
+
+```sh
+npx money-tour serve --port 4312 --data-dir "$HOME/.local/share/my-admin/money-tour"
+```
+
+## Files in the data directory
+
 | File | Purpose |
 | --- | --- |
 | `monitors.enc` | Encrypted configuration, latest results and logs |

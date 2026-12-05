@@ -11,6 +11,8 @@ Open [the local dashboard](http://127.0.0.1:4310/monitor/). English is the defau
 
 ## Run your first check
 
+If you already see monitors or logs, the dashboard has opened the current OS user's saved store. Projects and ports share it by default. On Ubuntu it lives in `~/.swagger-monitor/`. Give each project its own `--data-dir` for separate histories. [Storage locations and examples](storage.md)
+
 1. Choose **Manual monitor** in the workspace and select HTTP. Enter the health endpoint of a service you operate.
 2. Set the expected status, timeout and check interval. Run a preview to send a real request. Save the monitor to start scheduled checks.
 3. Open the live view to see its response time and result. Open the audit logs to find previous checks.
