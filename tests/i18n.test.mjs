@@ -5,7 +5,9 @@ const compiled = await build({ entryPoints: ['src/ui/locale.ts'], bundle: true, 
 const { translate, translateMessage, direction, resolveLanguage, createFormatters } = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 
 test('language selection supports Persian, English and Arabic with matching direction and numbers', () => {
-  assert.equal(resolveLanguage('invalid'), 'fa');
+  assert.equal(resolveLanguage(undefined), 'en');
+  assert.equal(resolveLanguage('invalid'), 'en');
+  assert.equal(resolveLanguage('fa'), 'fa');
   assert.equal(direction('en'), 'ltr');
   assert.equal(direction('ar'), 'rtl');
   assert.equal(direction('fa'), 'rtl');
