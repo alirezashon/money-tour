@@ -21,6 +21,11 @@ const monitor = createMonitorHandler({
 
 const server = createServer(async (req, res) => {
   if (!hostnames.has(req.headers.host)) { res.writeHead(403).end(); return; }
+  // Codespaces rewrites the Origin of same-origin module loads and API writes to its loopback upstream.
+  if (req.headers['sec-fetch-site'] === 'same-origin' &&
+      req.headers.host === `localhost:${port}` && req.headers.origin === `https://localhost:${port}`) {
+    req.headers.origin = publicOrigin;
+  }
   if (req.url === '/' && req.method === 'GET') {
     // Establish this origin after GitHub's sign-in before entering the CSRF-protected dashboard.
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
