@@ -27,6 +27,7 @@ jobs:
       - run: npm run build --prefix website
         env:
           SITE_BASE_PATH: /money-tour
+          MONEY_TOUR_TRIAL_URL: ${{ vars.MONEY_TOUR_TRIAL_URL }}
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           name: github-pages-${{ github.run_attempt }}

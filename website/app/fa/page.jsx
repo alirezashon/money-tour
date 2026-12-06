@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import SupportSection from '../support-section';
-import {author, launchPost, npmUrl, pageMetadata} from '../seo';
+import CheckWalkthrough from '../check-walkthrough';
+import RelatedLinks from '../related-links';
+import {npmUrl, pageMetadata} from '../seo';
 
 export const metadata = pageMetadata('fa/', 'مانی‌تور | داشبورد پایش سرویس‌های Node.js', 'پکیج مانی‌تور را از npm نصب کنید و سلامت سرویس‌ها، زمان پاسخ، نتایج زنده و لاگ‌ها را از پنل مدیریت خودتان بررسی کنید.', 'fa');
 const guides = [['start-fa','شروع کار','راه‌اندازی اولین پایش'],['operations-fa','راهنمای مسئول شیفت','بررسی وضعیت و خطاها'],['probes','پروتکل‌ها','راهنمای فنی انگلیسی'],['integration','اتصال به پنل','احراز هویت و مدیریت مسیرها'],['storage','ذخیره‌سازی','مسیر داده و نگهداری'],['api','مرجع API','عملیات و رویدادها'],['contribute','مشارکت','توسعه و تست']];
 const base=process.env.NEXT_PUBLIC_BASE_PATH || '';
 export default function Home(){return <main className="home" lang="fa" dir="rtl">
 <section className="hero"><div className="hero-copy"><span className="overline" dir="ltr">MONEY TOUR / NODE.JS</span><h1>اتاق کنترل<br/><em>سرویس‌های شما.</em></h1><p>مانی‌تور را در پنل خودتان نصب کنید. وضعیت سرویس‌ها، زمان پاسخ و بررسی‌های ناموفق را زنده ببینید و از همان‌جا دلیل خطا را دنبال کنید.</p><div className="actions"><Link className="button" href="/docs/start-fa">نصب و اولین پایش ←</Link><Link href="/fa/demo">آزمایش آنلاین مانی‌تور</Link><a href={npmUrl}>پکیج مانی‌تور در npm ↗</a></div></div><figure className="brand-print"><img src={base+'/money-tour.webp'} alt="نشان مانی‌تور؛ تور صیادی، بیت‌کوین، دلار و سرور" width="360" height="315"/><figcaption><b>MONEY TOUR</b><span>مانی‌تور</span></figcaption></figure></section>
-<section className="field"><div><span className="overline">راهنمای اپراتور</span><h2>از هشدار تا علت.</h2><p>در نمای شیفت، سرویس نیازمند بررسی را باز کنید. نتیجه و زمان پاسخ را ببینید، یک بررسی اجرا کنید و رویداد آن را در لاگ پیدا کنید.</p><Link href="/docs/operations-fa">گردش کار مسئول شیفت ←</Link></div><div className="specimen console-preview"><header><strong>آخرین بررسی سرویس‌ها</strong><small>نمونهٔ نمای شیفت</small></header>{[['API','HTTP','۱۸۰ ms','سالم'],['کش','Redis','۱۲ ms','سالم'],['گواهی درگاه','TLS','۶ روز','نیازمند بررسی']].map(([name,kind,value,state],i)=><div className="sample-row" key={kind}><b>{name}</b><code>{kind}</code><span>{value}</span><small className={i===2?'warn':'ok'}>{state}</small></div>)}</div></section>
+<CheckWalkthrough persian />
 <section id="docs"><h2>راهنمای مانی‌تور</h2><div className="guide-cards">{guides.map(([id,title,description])=><Link key={id} href={'/docs/'+id}><strong>{title}</strong><p>{description}</p><span>←</span></Link>)}</div></section>
-<section id="story" className="project-story"><h2>مانی‌تور از کجا شروع شد؟</h2><p><a href={author.url}>علیرضا اکبری</a> در مبین‌نت زیرساخت‌ها را پایش می‌کرد. تکرار کارهای روزانه الهام‌بخش مانی‌تور شد تا توسعه‌دهنده‌ها بتوانند بررسی سلامت سرویس‌ها را در پنل خودشان کنار هم ببینند.</p><a href={launchPost}>روایت ساخت مانی‌تور را در لینکدین بخوانید (انگلیسی)</a></section>
+<RelatedLinks persian />
     <SupportSection language="fa" /></main>}

@@ -25,28 +25,9 @@
 .brand-print::after {
   background: conic-gradient(from -40deg, transparent 0 285deg, #30755b16 345deg, #437f622b 358deg, transparent 360deg);
 }
-.console-preview {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 10px;
-}
-.console-preview::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  inset: 0;
-  opacity: 0;
-  background: linear-gradient(180deg, transparent 42%, #75eabd15 48%, #b1f8d575 50%, transparent 50.7%);
-}
 @media (prefers-reduced-motion: no-preference) {
   .brand-print::after { animation: radar-acquire 4s cubic-bezier(.2,.65,.35,1) both; }
   .brand-print img { animation: brand-settle 1.1s cubic-bezier(.18,.72,.3,1) both; }
-  .console-preview::after { animation: console-scan 2s .3s ease-out both; }
-  @supports (animation-timeline: view()) {
-    .console-preview::after { animation: console-scan linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
-  }
   .guide-cards a, .shot-grid img { transition: transform .22s ease, border-color .22s ease; }
   .guide-cards a:focus-visible, .shot-grid a:focus-visible img { transform: translateY(-3px); }
   @media (hover: hover) {
@@ -62,16 +43,3 @@
   from { transform: translateY(8px) rotate(-2deg); }
   to { transform: translateY(0) rotate(0); }
 }
-@keyframes console-scan {
-  0% { transform: translateY(-55%); opacity: 0; }
-  22%, 75% { opacity: 1; }
-  100% { transform: translateY(55%); opacity: 0; }
-}
-
-.project-story { margin-block-end: 3rem; max-width: 68ch; }
-.demo-guide { padding-block: clamp(2rem, 6vw, 5rem); max-width: 56rem; }
-.demo-guide h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.2; }
-.demo-guide h2 { margin-block-start: 2.5rem; }
-.demo-guide ol { padding-inline-start: 1.5rem; }
-.demo-guide li + li { margin-block-start: .6rem; }
-.project-story a, .demo-guide p a { color: #9ef1cb; text-decoration: underline; }
