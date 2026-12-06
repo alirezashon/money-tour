@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageMetadata, siteUrl, repoUrl } from '../seo';
 import { sections, features, stages } from './catalog';
+import NetworkRoadmap from './network-roadmap';
 import { orderReviewTime } from '../../../hosted/payment-copy';
 import './product.css';
 
@@ -50,7 +51,13 @@ function Features({ fa }) {
 
 function Roadmap({ fa }) {
   return <><p>{fa ? 'بازبینی در ۶ دسامبر ۲۰۲۶. این ترتیب پیشنهادی توسعه است و تاریخ انتشار به بازخورد اپراتورها و نتیجهٔ آزمایش‌ها بستگی دارد.' : 'Reviewed December 6, 2026. These are proposed priorities. Release timing depends on operator feedback and the results of each milestone.'}</p>
-    <ol className="roadmap-list">{stages.map(([en, body, test, title, detail, check, ref, url]) => <li key={en}><h2>{fa ? title : en}</h2><p>{fa ? detail : body}</p><p><strong>{fa ? 'معیار پذیرش' : 'Acceptance check'}</strong> — {fa ? check : test}</p><a href={url}>{ref}</a></li>)}</ol>
+    <NetworkRoadmap fa={fa}/>
+    <section><h2>{fa ? 'مسیر توسعهٔ نرم‌افزار' : 'Software milestones'}</h2>
+      <ol className="stage-list">{stages.map(([en, body, test, title, detail, check, ref, url]) => {
+        const [phase, name] = (fa ? title : en).split(' · ');
+        return <li key={en}><small>{phase}</small><h3>{name}</h3><p>{fa ? detail : body}</p>
+          <details><summary>{fa ? 'معیار پذیرش' : 'Acceptance check'}</summary><p>{fa ? check : test}</p></details><a href={url}>{ref}</a></li>;
+      })}</ol></section>
     <section><h2>{fa ? 'مشارکت در اولویت‌بندی' : 'Help set the priorities'}</h2><p>{fa ? 'یک مشکل واقعی از شیفت خود، سیگنالی که برای تشخیص آن کم داشتید و روشی برای آزمودن راه‌حل پیشنهاد دهید.' : 'Describe an incident from your shift, the signal you needed and a way to test whether the feature would help.'}</p><div className="product-links"><a href={repoUrl+'/issues'}>{fa ? 'پیشنهاد در گیت‌هاب' : 'Discuss on GitHub'}</a><a href="https://web.dev/articles/vitals">Core Web Vitals</a><a href="https://opentelemetry.io/docs/concepts/signals/profiles/">OpenTelemetry Profiles</a></div></section>
   </>;
 }

@@ -8,8 +8,8 @@ export const sections = {
     fa: ['پلن‌ها و نگهداری گزارش', 'سقف روزانه، قیمت و مدت نگهداری گزارش را در دموی رایگان و پلن‌های میزبانی مانی‌تور با نصب روی سرور خودتان مقایسه کنید.'],
   },
   roadmap: {
-    en: ['Monitoring roadmap for 2027', 'Explore proposed Money Tour milestones for incident response, SLOs, telemetry, browser journeys, infrastructure, costs and AI services.'],
-    fa: ['نقشهٔ راه پایش در ۲۰۲۷', 'اولویت‌های پیشنهادی مانی‌تور برای مدیریت رخداد، هدف سطح سرویس، پایش مرورگر، زیرساخت، هزینه و سرویس‌های هوش مصنوعی را بخوانید.'],
+    en: ['Monitoring roadmap for 2027', 'Explore plans for Cisco routers and switches, ISP uplinks, radio backhaul and tower power, alongside milestones for alerts, service objectives and telemetry.'],
+    fa: ['نقشهٔ راه پایش در ۲۰۲۷', 'مسیر پیشنهادی پایش روتر و سوئیچ سیسکو، لینک اپراتور، رادیو و برق دکل را در کنار برنامهٔ توسعهٔ هشدارها، هدف سطح سرویس و تله‌متری ببینید.'],
   },
 };
 

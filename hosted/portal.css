@@ -25,4 +25,11 @@ button:disabled { opacity:.55; cursor:wait; }
 .entry { gap:.5rem 1rem; }
 code { display:block; direction:ltr; text-align:left; overflow-wrap:anywhere; padding:.3rem 0; }
 .notice { color:#ffdbab; }
+.working { display:flex; align-items:center; gap:.75rem; color:#bcf0d4; }
+.working::before { content:''; flex:none; width:1rem; height:1rem; border-radius:50%; border:2px solid #557665; border-top-color:#b4f5d1; }
+.workspace-placeholder { display:grid; gap:.75rem; padding-block:.75rem; }
+.workspace-placeholder i { width:78%; height:.7rem; border-radius:.35rem; background:#335346; }
+.workspace-placeholder i:nth-child(2) { width:51%; }.workspace-placeholder i:last-child { width:65%; }
+@media(prefers-reduced-motion:no-preference) { .working::before { animation:loading-turn .9s linear infinite; } }
+@keyframes loading-turn { to { transform:rotate(1turn); } }
 @media(prefers-reduced-motion:no-preference) { section { animation:enter .24s ease-out; } @keyframes enter { from { transform:translateY(4px); opacity:.85; } } }

@@ -1,0 +1,48 @@
+.signal-monitor {
+  min-width: 0; width: 100%; max-width: 34rem; margin: 0; justify-self: center;
+  border: 1px solid #65867a; border-radius: 1.4rem; padding: .55rem;
+  background: linear-gradient(140deg,#26443b,#102721 55%,#2f453b);
+  box-shadow: inset 0 1px #92b29a55, 0 1.4rem 3rem -1.8rem #000;
+}
+.scope-window {
+  position: relative; display: grid; place-items: center; overflow: hidden; isolation: isolate;
+  border-radius: 1rem; border: 1px solid #406258; aspect-ratio: 1.45;
+  background-color: #071c18;
+  background-image: linear-gradient(#68978415 1px,transparent 1px),linear-gradient(90deg,#68978415 1px,transparent 1px),radial-gradient(ellipse at 50% 55%,#274f3e,transparent 73%);
+  background-size: 1.2rem 1.2rem,1.2rem 1.2rem,100% 100%;
+}
+.scope-dial {
+  position: relative; border: 1px solid #85d2b57a; border-radius: 50%; width: 59%; aspect-ratio: 1;
+  background: linear-gradient(90deg,transparent 49.8%,#96d7b945 50%,transparent 50.4%),linear-gradient(transparent 49.8%,#96d7b945 50%,transparent 50.4%),repeating-radial-gradient(circle closest-side,transparent 0 31%,#80b69d66 32%,transparent 33%);
+  box-shadow: 0 0 0 .4rem #071d18,0 0 0 calc(.4rem + 1px) #88ab9259;
+}
+.scope-dial::before { content: ''; position: absolute; inset: -.85rem; border: 1px dashed #8fd8a74f; border-radius: inherit; }
+.scope-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 90deg,transparent 65%,#75e9ac18 83%,#92ffbe68 99.6%,transparent 100%); }
+.scope-core,.scope-target { position: absolute; width: .55rem; height: .55rem; border-radius: 50%; background: #b4ffd0; box-shadow: 0 0 0 4px #6debaa22,0 0 .7rem #83efaa; }
+.scope-core { left: 50%; top: 50%; transform: translate(-50%,-50%); width: .32rem; height: .32rem; }
+.target-http { left: 65%; top: 23%; }.target-dns { left: 19%; top: 58%; }.target-tls { left: 64%; top: 74%; background: #ffd7a0; }
+.scope-target b { position: absolute; left: .8rem; top: -.18rem; padding: .12rem .22rem; border-radius: .2rem; background: #0f291f; color: #d4ecdf; font: 600 clamp(.6rem,1vw,.75rem)/1.25 monospace; }
+.scope-bubbles { position: absolute; inset: 0; z-index: -1; }
+.scope-bubbles i { --rise: -1.8rem; position: absolute; width: 14%; aspect-ratio: 1; left: 5%; top: 30%; border: 1px solid #8bf2c139; border-radius: 50%; background: radial-gradient(circle at 32% 23%,#9ef2c411,transparent 65%); }
+.scope-bubbles i:nth-child(2) { left: 13%; top: 80%; width: 7%; animation-delay: -3s; }
+.scope-bubbles i:nth-child(3) { left: 81%; top: 16%; width: 10%; animation-delay: -5s; }
+.scope-bubbles i:nth-child(4) { left: 80%; top: 67%; width: 22%; animation-delay: -2s; }
+.scope-bubbles i:nth-child(5) { left: 34%; top: 8%; width: 5%; animation-delay: -7s; }
+.signal-monitor figcaption { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .8rem .65rem .35rem; line-height: 1.35; }
+.signal-monitor figcaption small { display: block; color: #b0cabb; margin-top: .18rem; }
+.scope-control { position: relative; cursor: pointer; font-size: .85rem; color: #d6ecd9; }
+.scope-control input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.scope-control span { display: inline-flex; align-items: center; gap: .55rem; padding: .6rem .75rem; border: 1px solid #627f6f; border-radius: 2rem; }
+.scope-control span::before { content: ''; width: .4rem; height: .64rem; box-sizing: border-box; border-inline: 2px solid currentColor; }
+.scope-control .scope-resume,.scope-control input:checked ~ .scope-pause { display: none; }
+.scope-control input:checked ~ .scope-resume { display: inline-flex; }
+.scope-control .scope-resume::before { border: .32rem solid transparent; border-inline-start-color: currentColor; width: 0; height: 0; }
+.scope-control:focus-within { outline: 2px solid #ffd391; outline-offset: 2px; border-radius: 2rem; }
+@keyframes scope-turn { to { transform: rotate(1turn); } }
+@keyframes scope-float { to { transform: translate(.35rem,var(--rise)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .scope-sweep { animation: scope-turn 8s linear infinite; }
+  .scope-bubbles i { animation-name: scope-float; animation-duration: 6s; animation-iteration-count: infinite; animation-direction: alternate; animation-timing-function: ease-in-out; }
+  .signal-monitor:has(:checked) :is(.scope-sweep,.scope-bubbles i) { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { .scope-control { display: none; } }
