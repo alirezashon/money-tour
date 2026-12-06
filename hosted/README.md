@@ -18,6 +18,8 @@ The project website links to this separately hosted app. Visitors can sign in by
 
 ## Storage and payments
 
+To receive order notifications by email without a sending domain, request a free form key for the owner's mailbox from [Form Alert](https://www.form-alert.com/). Set `MT_FORM_ALERT_KEY` in Edge secrets. Send `{"action":"test_order_email"}` to the trial function using the same headers as maintenance. After the owner receives the test, set `MT_FORM_ALERT_LIVE=true` to open checkout. A configured form key takes precedence over Bale and Mailerino. The email includes the tracking ID and dashboard URL. The transaction hash, wallet and customer email stay in the authenticated portal.
+
 For a domain-free owner notification, use a dedicated Bale bot. Start a private chat with your bot from the owner's account, verify the destination with a test message, then set `MT_BALE_BOT_TOKEN` and `MT_BALE_CHAT_ID` in Edge secrets. Use the positive ID of that private chat. When configured, Bale handles review notices in place of Mailerino. Only the tracking ID and a link to the authenticated dashboard are sent. Customer sign-in emails continue through the hosting provider. A failed delivery remains in the retry queue.
 
 Reports are small JSON files at `check-results/<auth-user-id>/<check-id>.json` in a private bucket. They contain the fixed target, timestamps, HTTP status and latency. The database holds the index, quotas and payment ledger. Only the authenticated owner of a report can download it through the trial API. Billing records remain available for payment reconciliation independently of report retention.

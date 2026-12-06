@@ -57,7 +57,28 @@ async function auth(request: Request) {
 
 function checkoutReady() {
   const mail = env('MT_MAIL_API_KEY') && env('MT_MAIL_FROM');
-  return uuid.test(env('MT_OWNER_ID')) && Boolean(mail || baleReady());
+  const channelReady = formAlertReady() ? env('MT_FORM_ALERT_LIVE') === 'true' : Boolean(mail || baleReady());
+  return uuid.test(env('MT_OWNER_ID')) && channelReady;
+}
+
+function formAlertReady() {
+  return /^fa_pk_[A-Za-z0-9_-]+$/.test(env('MT_FORM_ALERT_KEY'));
+}
+
+async function notifyForm(orderId?: string) {
+  const response = await fetch('https://api.form-alert.com/v1/submit', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(6000),
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: env('MT_FORM_ALERT_KEY'),
+      subject: orderId ? 'Money Tour | Payment awaiting review' : 'Money Tour | Order notification test',
+      tracking: orderId,
+      message: orderId ? 'A customer submitted a transaction for review. Open your signed-in dashboard.'
+        : 'Your order notification channel is connected. This message is a delivery test. No order or payment was created.',
+      dashboard: 'https://money-tour.site.arianet.app/',
+    }),
+  });
+  return response.ok && (await response.json()).success === true;
 }
 
 function baleReady() {
@@ -87,8 +108,9 @@ async function notify() {
   if (!account.email_confirmed_at || !account.email) return;
   for (const order of orders) {
     try {
-      if (baleReady()) {
-        if (await notifyBale(order.id))
+      if (formAlertReady() || baleReady()) {
+        const delivered = formAlertReady() ? await notifyForm(order.id) : await notifyBale(order.id);
+        if (delivered)
           await table('orders', 'id=eq.' + order.id, 'PATCH', { notice_sent: new Date().toISOString() });
         continue;
       }
@@ -139,8 +161,12 @@ Deno.serve(async request => {
     let body;
     try { body = JSON.parse(raw + decoder.decode()); } catch { fail(400, 'invalid'); }
     if (!body || typeof body !== 'object') fail(400, 'invalid');
-    if (body.action === 'maintenance') {
+    if (body.action === 'maintenance' || body.action === 'test_order_email') {
       if (!env('MT_CRON_KEY') || request.headers.get('X-Maintenance-Key') !== env('MT_CRON_KEY')) fail(403, 'forbidden');
+      if (body.action === 'test_order_email') {
+        if (!formAlertReady() || !await notifyForm()) fail(503, 'notice_unavailable');
+        return reply({ ok: true });
+      }
       await cleanup();
       return reply({ ok: true });
     }
