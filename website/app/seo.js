@@ -6,10 +6,16 @@ if (!site.pathname.endsWith('/')) site.pathname += '/';
 
 export const npmUrl = 'https://www.npmjs.com/package/' + pkg.name;
 export const repoUrl = 'https://github.com/alirezashon/money-tour';
+export const author = {
+  '@type': 'Person', name: 'Alireza Akbari',
+  url: 'https://www.linkedin.com/in/alirezakbari/',
+};
+export const launchPost = 'https://www.linkedin.com/feed/update/urn:li:activity:7535050088897884160/';
 export const siteUrl = (relative = '') => new URL(relative, site).href;
 
 const translations = [
   ['', 'fa/'],
+  ['demo/', 'fa/demo/'],
   ...translatedGuides.map(([slug]) => ['docs/' + slug.replace(/-fa$/, '') + '/', 'docs/' + slug + '/']),
 ];
 
@@ -37,7 +43,7 @@ export function pageMetadata(route, title, description, language = 'en') {
 export const software = {
   '@context': 'https://schema.org', '@type': 'SoftwareApplication',
   '@id': siteUrl() + '#software', name: 'Money Tour',
-  url: siteUrl(), description: pkg.description,
+  url: siteUrl(), description: pkg.description, author,
   softwareVersion: pkg.version, applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Cross-platform', runtimePlatform: 'Node.js ' + pkg.engines.node,
   installUrl: npmUrl, sameAs: [npmUrl, repoUrl],

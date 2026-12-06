@@ -67,3 +67,11 @@
   22%, 75% { opacity: 1; }
   100% { transform: translateY(55%); opacity: 0; }
 }
+
+.project-story { margin-block-end: 3rem; max-width: 68ch; }
+.demo-guide { padding-block: clamp(2rem, 6vw, 5rem); max-width: 56rem; }
+.demo-guide h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.2; }
+.demo-guide h2 { margin-block-start: 2.5rem; }
+.demo-guide ol { padding-inline-start: 1.5rem; }
+.demo-guide li + li { margin-block-start: .6rem; }
+.project-story a, .demo-guide p a { color: #9ef1cb; text-decoration: underline; }

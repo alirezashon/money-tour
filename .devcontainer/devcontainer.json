@@ -1,0 +1,11 @@
+{
+  "name": "Money Tour personal demo",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm ci",
+  "waitFor": "postCreateCommand",
+  "postStartCommand": "if [ \"$CODESPACES\" = true ]; then (nohup node .devcontainer/demo.mjs > /tmp/money-tour-demo.log 2>&1 < /dev/null &); fi",
+  "forwardPorts": [4310],
+  "portsAttributes": {
+    "4310": { "label": "Money Tour dashboard", "onAutoForward": "openBrowser", "protocol": "http" }
+  }
+}
