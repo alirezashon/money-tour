@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageMetadata, siteUrl, repoUrl } from '../seo';
 import { sections, features, stages } from './catalog';
+import { orderReviewTime } from '../../../hosted/payment-copy';
 import './product.css';
 
 export function metadataFor(section, lang) {
@@ -35,7 +36,7 @@ function Plans({ fa }) {
         <dt>{fa ? 'سقف روزانه (UTC)' : 'Daily limit (UTC)'}</dt><dd>{checks}</dd>
         <dt>{fa ? 'نگهداری هر گزارش جدید' : 'History per new report'}</dt><dd>{retention}</dd>
         </dl></article>)}</div>
-      <p>{fa ? 'ارتقاها دورهٔ ۳۰ روزه دارند. خرید فقط وقتی در پنل در دسترس باشد انجام می‌شود. بعد از ثبت شناسهٔ تراکنش، کد پیگیری را در سفارش‌ها ببینید. دسترسی پس از تأیید مدیر آغاز می‌شود. سهمیهٔ میزبان بین کاربران مشترک است.' : 'Upgrades cover 30 days. Check availability in the signed-in portal. When checkout is open, submit the transaction hash and follow the tracking ID in My orders. Access starts on owner approval. Hosting capacity is shared.'}</p>
+      <p>{orderReviewTime[fa ? 'fa' : 'en']} {fa ? 'با کد پیگیری در بخش سفارش‌ها، وضعیت را ببینید. دسترسی ۳۰ روزه پس از تأیید مدیر آغاز می‌شود. سهمیهٔ میزبان بین کاربران مشترک است.' : 'Use your tracking ID in My orders to follow the review. Your 30 days of access start on approval. Hosting capacity is shared.'}</p>
       <Link className="button" href={fa ? '/fa/demo' : '/demo'}>{fa ? 'آزمایش رایگان با ایمیل' : 'Try a free check'}</Link>
     </section>
     <section><h2>{fa ? 'نصب روی سرور خودتان' : 'Self-hosted package'}</h2><p>{fa ? 'پکیج متن‌باز با مجوز MIT رایگان است. مقصدها، زمان‌بندی بررسی، مسیر داده، نگهداری لاگ و دسترسی کاربران را خودتان تعیین می‌کنید. هزینهٔ زیرساخت با میزبان شماست.' : 'The MIT-licensed npm package is free. Choose your own targets, schedules, data directory, log retention and access policy. Your infrastructure covers the hosting cost.'}</p><Link href={fa ? '/docs/start-fa' : '/docs/start'}>{fa ? 'راهنمای نصب' : 'Install the package'}</Link></section>

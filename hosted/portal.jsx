@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { action, persian, sendCode, signedIn, signOut, verifyCode } from './session';
 import { wallets, planPrices } from '../arianet/functions/trial/catalog';
+import { orderReviewTime } from './payment-copy';
 
 const t = (en,fa) => persian ? fa : en;
 document.documentElement.lang = t('en','fa');
@@ -88,6 +89,7 @@ function App() {
         <p>{t('Each purchase covers 30 days. New reports use your plan’s retention from approval onward. Network fees are separate.','هر خرید برای ۳۰ روز است. پس از تأیید، گزارش‌های جدید با مدت نگهداری پلن ذخیره می‌شوند. کارمزد شبکه جداست.')}</p>
         <div className="tiers">{Object.entries(plans).map(([k,v])=><article key={k}><strong>{v}</strong><b dir="ltr">{planPrices[k]} USDT</b><span>{(k==='week'?20:50)+' '+t('checks per day','بررسی در روز')}</span></article>)}</div>
         {!data.checkout && <p>{t('Checkout will open after the owner configures payment review.','پس از راه‌اندازی تأیید پرداخت توسط مدیر، خرید باز می‌شود.')}</p>}
+        {data.checkout && !active && !pending && <p>{t(orderReviewTime.en, orderReviewTime.fa)}</p>}
         {data.checkout && !active && !pending && <form onSubmit={e=>{e.preventDefault();perform(async()=>{await action('quote',{plan,asset});await refresh();});}}>
           <label>{t('Plan','پلن')}<select value={plan} onChange={e=>setPlan(e.target.value)}>{Object.entries(plans).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
           <label>{t('Currency and network','ارز و شبکه')}<select dir="ltr" value={asset} onChange={e=>setAsset(e.target.value)}>{Object.entries(wallets).map(([k,v])=><option key={k} value={k}>{v.symbol} · {v.network}</option>)}</select></label>
@@ -101,6 +103,7 @@ function App() {
           const canSubmit = ['quoted','expired'].includes(o.state) && Date.now() < Date.parse(o.quote_until)+86400000;
           return <article className="order" key={o.id}><h3>{plans[o.plan]} · {states[o.state==='quoted' && expired?'expired':o.state]}</h3>
             <small>{t('Tracking ID','کد پیگیری')}</small><code>{o.id}</code>
+            {(canSubmit || o.state === 'review') && <p>{t(orderReviewTime.en, orderReviewTime.fa)}</p>}
             {payable && <><p>{t('Send this exact amount before the quote expires.','پیش از پایان مهلت، دقیقاً همین مبلغ را بفرستید.')}</p>
               <b dir="ltr">{o.amount} {o.asset} · {o.network}</b><code>{o.wallet}</code><small>{t('Pay by ','مهلت پرداخت ')}{date(o.quote_until)}</small></>}
             {canSubmit && <form onSubmit={e=>receipt(e,o.id)}><label>{t('Transaction ID after payment','شناسهٔ تراکنش پس از پرداخت')}<input name="tx" dir="ltr" required maxLength="80"/></label><button disabled={busy}>{t('Submit for review','ثبت برای تأیید')}</button></form>}
