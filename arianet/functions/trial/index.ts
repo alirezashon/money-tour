@@ -62,7 +62,7 @@ function checkoutReady() {
 }
 
 function formAlertReady() {
-  return /^fa_pk_[A-Za-z0-9_-]+$/.test(env('MT_FORM_ALERT_KEY'));
+  return Boolean(env('MT_FORM_ALERT_KEY').trim());
 }
 
 async function notifyForm(orderId?: string) {
@@ -70,7 +70,7 @@ async function notifyForm(orderId?: string) {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(6000),
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
-      access_key: env('MT_FORM_ALERT_KEY'),
+      access_key: env('MT_FORM_ALERT_KEY').trim(),
       subject: orderId ? 'Money Tour | Payment awaiting review' : 'Money Tour | Order notification test',
       tracking: orderId,
       message: orderId ? 'A customer submitted a transaction for review. Open your signed-in dashboard.'
@@ -78,7 +78,14 @@ async function notifyForm(orderId?: string) {
       dashboard: 'https://money-tour.site.arianet.app/',
     }),
   });
-  return response.ok && (await response.json()).success === true;
+  const result = await response.json().catch(() => null);
+  if (response.ok && result?.success === true) return true;
+  // Only the maintenance test returns these codes. Never echo provider text or keys.
+  const reason = String(result?.body?.message ?? result?.message ?? '');
+  if (/access.?key|api.?key|invalid key/i.test(reason)) fail(502, 'notice_key_rejected');
+  if (/origin|referer|referrer|domain/i.test(reason)) fail(502, 'notice_origin_rejected');
+  if (/captcha|spam/i.test(reason)) fail(502, 'notice_spam_filter');
+  fail(502, 'notice_provider_' + response.status);
 }
 
 function baleReady() {
@@ -164,7 +171,8 @@ Deno.serve(async request => {
     if (body.action === 'maintenance' || body.action === 'test_order_email') {
       if (!env('MT_CRON_KEY') || request.headers.get('X-Maintenance-Key') !== env('MT_CRON_KEY')) fail(403, 'forbidden');
       if (body.action === 'test_order_email') {
-        if (!formAlertReady() || !await notifyForm()) fail(503, 'notice_unavailable');
+        if (!formAlertReady()) fail(503, 'notice_key_missing');
+        await notifyForm();
         return reply({ ok: true });
       }
       await cleanup();
