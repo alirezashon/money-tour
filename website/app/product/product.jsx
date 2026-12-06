@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { pageMetadata, siteUrl, repoUrl } from '../seo';
 import { sections, features, stages } from './catalog';
 import NetworkRoadmap from './network-roadmap';
-import { orderReviewTime } from './payment-copy';
+import Plans from './plans';
+import { workspaceUrl } from '../workspace-url';
 import './product.css';
 
 export function metadataFor(section, lang) {
@@ -20,33 +21,9 @@ export function ProductLinks({ fa = false, current }) {
   )}</nav>;
 }
 
-function Plans({ fa }) {
-  const rows = fa ? [
-    ['رایگان', '۵ بررسی', '۲۴ ساعت', 'رایگان'],
-    ['تاریخچهٔ ۷ روزه', '۲۰ بررسی', '۷ روز', 'معادل ۲ تتر'],
-    ['تاریخچهٔ ۳۰ روزه', '۵۰ بررسی', '۳۰ روز', 'معادل ۵ تتر'],
-  ] : [
-    ['Free trial', '5 checks', '24 hours', 'Free'],
-    ['7-day history', '20 checks', '7 days', '2 USDT equivalent'],
-    ['30-day history', '50 checks', '30 days', '5 USDT equivalent'],
-  ];
-  return <>
-    <section><h2>{fa ? 'دموی مرورگر' : 'Browser trial'}</h2>
-      <p>{fa ? 'با ایمیل وارد شوید و یکی از سه مقصد مانی‌تور را بررسی کنید؛ سایت مستندات، سایت‌مپ یا پکیج منتشرشده در npm. گزارش زمان پاسخ و وضعیت HTTP را می‌توانید خصوصی دانلود کنید.' : 'Sign in by email to check the Money Tour documentation site, sitemap or published npm package on demand. Download a private report with the response time and HTTP status.'}</p>
-      <div className="plan-grid">{rows.map(([name, checks, retention, price]) => <article key={name}><h3>{name}</h3><p className="plan-price">{price}</p><dl>
-        <dt>{fa ? 'سقف روزانه (UTC)' : 'Daily limit (UTC)'}</dt><dd>{checks}</dd>
-        <dt>{fa ? 'نگهداری هر گزارش جدید' : 'History per new report'}</dt><dd>{retention}</dd>
-        </dl></article>)}</div>
-      <p>{orderReviewTime[fa ? 'fa' : 'en']} {fa ? 'با کد پیگیری در بخش سفارش‌ها، وضعیت را ببینید. دسترسی ۳۰ روزه پس از تأیید مدیر آغاز می‌شود. سهمیهٔ میزبان بین کاربران مشترک است.' : 'Use your tracking ID in My orders to follow the review. Your 30 days of access start on approval. Hosting capacity is shared.'}</p>
-      <Link className="button" href={fa ? '/fa/demo' : '/demo'}>{fa ? 'آزمایش رایگان با ایمیل' : 'Try a free check'}</Link>
-    </section>
-    <section><h2>{fa ? 'نصب روی سرور خودتان' : 'Self-hosted package'}</h2><p>{fa ? 'پکیج متن‌باز با مجوز MIT رایگان است. مقصدها، زمان‌بندی بررسی، مسیر داده، نگهداری لاگ و دسترسی کاربران را خودتان تعیین می‌کنید. هزینهٔ زیرساخت با میزبان شماست.' : 'The MIT-licensed npm package is free. Choose your own targets, schedules, data directory, log retention and access policy. Your infrastructure covers the hosting cost.'}</p><Link href={fa ? '/docs/start-fa' : '/docs/start'}>{fa ? 'راهنمای نصب' : 'Install the package'}</Link></section>
-  </>;
-}
-
 function Features({ fa }) {
   return <><div className="feature-grid">{features.map(([en, desc, title, detail, guide]) => <article key={en}><h2>{fa ? title : en}</h2><p>{fa ? detail : desc}</p><Link href={'/docs/' + (fa && guide === 'operations' ? 'operations-fa' : guide)}>{fa ? 'راهنمای فنی' : 'Read the guide'}</Link></article>)}</div>
-    <section><h2>{fa ? 'بدون نصب امتحان کنید' : 'Try it without installing'}</h2><p>{fa ? 'دموی مرورگر روی سه مقصد مانی‌تور اجرا می‌شود. برای پایش مستمر سرویس‌های خودتان، پکیج را روی میزبان نصب کنید.' : 'The browser trial checks three Money Tour endpoints. Install the package in your app to monitor your own services continuously.'}</p><Link href={fa ? '/fa/demo' : '/demo'}>{fa ? 'باز کردن دمو' : 'Open the browser trial'}</Link></section></>;
+    <section><h2>{fa ? 'بدون نصب امتحان کنید' : 'Try it without installing'}</h2><p>{fa ? 'دموی مرورگر روی سه مقصد مانی‌تور اجرا می‌شود. برای پایش مستمر سرویس‌های خودتان، پکیج را روی میزبان نصب کنید.' : 'The browser trial checks three Money Tour endpoints. Install the package in your app to monitor your own services continuously.'}</p><a href={workspaceUrl(fa)}>{fa ? 'باز کردن دمو' : 'Open the browser trial'}</a></section></>;
 }
 
 function Roadmap({ fa }) {

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import '../showcase.css';
+import { workspaceUrl } from '../workspace-url';
 
 const launchUrl = 'https://codespaces.new/alirezashon/money-tour?quickstart=1';
-const trialUrl = process.env.MONEY_TOUR_TRIAL_URL;
+
 const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 export default function DemoGuide({ persian = false }) {
@@ -10,9 +11,7 @@ export default function DemoGuide({ persian = false }) {
     <section className="demo-intro"><div>
       <h1>{persian ? 'مانی‌تور را آنلاین امتحان کنید' : 'Try Money Tour online'}</h1>
       <p>{persian ? 'سلامت سایت مستندات، نقشهٔ سایت و پکیج منتشرشده را از مرورگر بررسی کنید. دموی ایمیلی روزانه پنج بررسی دارد و گزارش هر بررسی ۲۴ ساعت می‌ماند.' : 'Check the documentation site, sitemap and published package from your browser. The email trial includes five checks per day and keeps each report for 24 hours.'}</p>
-      <div className="actions">{trialUrl
-        ? <a className="button" href={new URL(persian ? '?lang=fa' : '?lang=en', trialUrl).href}>{persian ? 'ورود با ایمیل' : 'Continue with email'}</a>
-        : <p>{persian ? 'ورود ایمیلی در حال راه‌اندازی است.' : 'Email sign-in is being set up.'}</p>}
+      <div className="actions"><a className="button" href={workspaceUrl(persian)}>{persian ? 'شروع آزمایش رایگان' : 'Start a free check'}</a>
         <Link href={persian ? '/demo' : '/fa/demo'} lang={persian ? 'en' : 'fa'}>{persian ? 'English' : 'فارسی'}</Link>
         <Link href={persian ? '/fa/plans' : '/plans'}>{persian ? 'مقایسهٔ پلن‌ها و زمان نگهداری' : 'Compare plans and report retention'}</Link>
       </div></div>
