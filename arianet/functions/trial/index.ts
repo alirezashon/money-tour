@@ -56,7 +56,25 @@ async function auth(request: Request) {
 }
 
 function checkoutReady() {
-  return Boolean(env('MT_MAIL_API_KEY') && env('MT_MAIL_FROM') && uuid.test(env('MT_OWNER_ID')));
+  const mail = env('MT_MAIL_API_KEY') && env('MT_MAIL_FROM');
+  return uuid.test(env('MT_OWNER_ID')) && Boolean(mail || baleReady());
+}
+
+function baleReady() {
+  return Boolean(env('MT_BALE_BOT_TOKEN')) && /^[1-9]\d*$/.test(env('MT_BALE_CHAT_ID'));
+}
+
+async function notifyBale(orderId: string) {
+  const response = await fetch('https://tapi.bale.ai/bot' + env('MT_BALE_BOT_TOKEN') + '/sendMessage', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: env('MT_BALE_CHAT_ID'),
+      text: 'مانی‌تور | یک پرداخت در انتظار بررسی است.\nکد پیگیری: ' + orderId +
+        '\nبرای مشاهده و تصمیم‌گیری وارد پنل مدیر شوید.\nhttps://money-tour.site.arianet.app/?lang=fa',
+    }),
+  });
+  return response.ok && (await response.json()).ok === true;
 }
 
 async function notify() {
@@ -69,6 +87,11 @@ async function notify() {
   if (!account.email_confirmed_at || !account.email) return;
   for (const order of orders) {
     try {
+      if (baleReady()) {
+        if (await notifyBale(order.id))
+          await table('orders', 'id=eq.' + order.id, 'PATCH', { notice_sent: new Date().toISOString() });
+        continue;
+      }
       const response = await fetch('https://api.maileronline.com/v4/emails/transactional', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Auth-Token': key },
         body: JSON.stringify({ Recipients: { To: [account.email] }, Content: {

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ProductLinks } from '../product/product';
 import SupportSection from '../support-section';
 import CheckWalkthrough from '../check-walkthrough';
 import RelatedLinks from '../related-links';
@@ -9,7 +10,8 @@ const guides = [['start-fa','شروع کار','راه‌اندازی اولین 
 const base=process.env.NEXT_PUBLIC_BASE_PATH || '';
 export default function Home(){return <main className="home" lang="fa" dir="rtl">
 <section className="hero"><div className="hero-copy"><span className="overline" dir="ltr">MONEY TOUR / NODE.JS</span><h1>اتاق کنترل<br/><em>سرویس‌های شما.</em></h1><p>مانی‌تور را در پنل خودتان نصب کنید. وضعیت سرویس‌ها، زمان پاسخ و بررسی‌های ناموفق را زنده ببینید و از همان‌جا دلیل خطا را دنبال کنید.</p><div className="actions"><Link className="button" href="/docs/start-fa">نصب و اولین پایش ←</Link><Link href="/fa/demo">آزمایش آنلاین مانی‌تور</Link><a href={npmUrl}>پکیج مانی‌تور در npm ↗</a></div></div><figure className="brand-print"><img src={base+'/money-tour.webp'} alt="نشان مانی‌تور؛ تور صیادی، بیت‌کوین، دلار و سرور" width="360" height="315"/><figcaption><b>MONEY TOUR</b><span>مانی‌تور</span></figcaption></figure></section>
-<CheckWalkthrough persian />
+<ProductLinks fa />
+    <CheckWalkthrough persian />
 <section id="docs"><h2>راهنمای مانی‌تور</h2><div className="guide-cards">{guides.map(([id,title,description])=><Link key={id} href={'/docs/'+id}><strong>{title}</strong><p>{description}</p><span>←</span></Link>)}</div></section>
 <RelatedLinks persian />
     <SupportSection language="fa" /></main>}

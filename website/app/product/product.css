@@ -1,0 +1,27 @@
+.product-links { display: flex; flex-wrap: wrap; gap: .55rem 1.5rem; align-items: center; }
+.product-links a, .product-page a:not(.button) { color: #a1ebc8; text-decoration: underline; text-underline-offset: .23em; }
+.product-links [aria-current] { color: #fff; text-decoration-thickness: 3px; }
+.home > .product-links { padding-block: 1rem 2rem; }
+.product-page { padding-block: 2rem 4rem; }
+.product-page > header { padding-block: 1rem 2rem; border-bottom: 1px solid #45615a; }
+.product-page h1 { font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.2; margin: 1.3rem 0 .65rem; text-wrap: balance; }
+.product-page p { max-width: 78ch; color: #c1d4c9; }
+.product-page section { margin-block-start: 2.3rem; }
+.product-page .button { display: inline-block; }
+.plan-grid, .feature-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1rem; margin: 1.5rem 0; }
+.plan-grid article, .feature-grid article { background: #16302b; border: 1px solid #446658; border-radius: .8rem; padding: 1.15rem 1.35rem; }
+.plan-grid h3, .feature-grid h2, .roadmap-list h2 { margin: 0; font-size: 1.3rem; line-height: 1.4; }
+.plan-grid .plan-price { color: #a2f3c8; font-size: 1.3rem; margin-block: .55rem 1rem; }
+.plan-grid dl { margin: 0; }
+.plan-grid dt { color: #becfc2; font-size: .875rem; }
+.plan-grid dd { margin: 0 0 .6rem; font-weight: 700; }
+.roadmap-list { padding-inline-start: 1.9rem; max-width: 83ch; }
+.roadmap-list li { padding: 1rem 0 1.4rem; border-bottom: 1px solid #39574c; }
+.roadmap-list li::marker { color: #97e2bc; font-weight: 700; }
+.roadmap-list p { margin: .5rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .roadmap-list li, .feature-grid article { animation: product-enter auto linear backwards; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+  }
+}
+@keyframes product-enter { from { translate: 0 .55rem; opacity: .78; } }

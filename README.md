@@ -10,6 +10,8 @@ You own the routes, authentication, permissions, storage, network policy, schedu
 
 The dashboard opens in English. Select Persian or Arabic in the language menu. A saved preference takes priority over the host default.
 
+[Monitoring capabilities](https://alirezashon.github.io/money-tour/features/) · [Hosted plans and retention](https://alirezashon.github.io/money-tour/plans/) · [2027 roadmap](https://alirezashon.github.io/money-tour/roadmap/)
+
 ## Inside the dashboard
 
 These are screenshots from a running instance with sample services. Open a screenshot for the full-size view.

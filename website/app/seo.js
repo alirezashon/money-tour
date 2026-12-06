@@ -9,7 +9,10 @@ export const repoUrl = 'https://github.com/alirezashon/money-tour';
 export const launchPost = 'https://www.linkedin.com/feed/update/urn:li:activity:7535050088897884160/';
 export const siteUrl = (relative = '') => new URL(relative, site).href;
 
+export const productRoutes = ['features', 'plans', 'roadmap'];
+
 const translations = [
+  ...productRoutes.map(slug => [slug + '/', 'fa/' + slug + '/']),
   ['', 'fa/'],
   ['demo/', 'fa/demo/'],
   ...translatedGuides.map(([slug]) => ['docs/' + slug.replace(/-fa$/, '') + '/', 'docs/' + slug + '/']),

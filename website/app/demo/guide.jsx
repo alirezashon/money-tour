@@ -14,6 +14,7 @@ export default function DemoGuide({ persian = false }) {
         ? <a className="button" href={new URL(persian ? '?lang=fa' : '?lang=en', trialUrl).href}>{persian ? 'ورود با ایمیل' : 'Continue with email'}</a>
         : <p>{persian ? 'ورود ایمیلی در حال راه‌اندازی است.' : 'Email sign-in is being set up.'}</p>}
         <Link href={persian ? '/demo' : '/fa/demo'} lang={persian ? 'en' : 'fa'}>{persian ? 'English' : 'فارسی'}</Link>
+        <Link href={persian ? '/fa/plans' : '/plans'}>{persian ? 'مقایسهٔ پلن‌ها و زمان نگهداری' : 'Compare plans and report retention'}</Link>
       </div></div>
       <figure className="demo-preview"><figcaption>{persian ? 'بررسی‌های زنده در داشبورد کامل' : 'Live checks in the full dashboard'}</figcaption><img src={base+'/screens/live.webp'} alt={persian ? 'زمان و نتیجهٔ بررسی سرویس‌ها' : 'Service check results and response times'} width="1440" height="980"/></figure>
     </section>
