@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { pageMetadata, siteUrl, repoUrl } from '../seo';
 import { sections, features, stages } from './catalog';
 import NetworkRoadmap from './network-roadmap';
-import { orderReviewTime } from '../../../hosted/payment-copy';
+import { orderReviewTime } from './payment-copy';
 import './product.css';
 
 export function metadataFor(section, lang) {

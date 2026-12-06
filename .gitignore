@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .private/
+/hosted/
+/arianet/
 .env
 .env.*
 !.env.example
