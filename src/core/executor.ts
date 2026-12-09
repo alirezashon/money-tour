@@ -1,5 +1,5 @@
 import { publicTransport } from './public-transport.js';
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { activityMonitor, emitActivity } from "./live.js";
 import { validatePublicHttpUrl } from "./guard.js";
 import {
@@ -10,7 +10,7 @@ import {
 } from "./store.js";
 import type { MonitorResult, StoredMonitor } from "../types.js";
 import { performProbe } from './probes.js';
-import { appendLog } from './logs.js';
+import { deliveryDue, drainNotifications, recordTransition } from './notifications.js';
 
 export class MonitorExecutionError extends Error {
   constructor(
@@ -147,56 +147,15 @@ export async function previewMonitor(
   return result;
 }
 
-async function sendWebhook(
-  monitor: StoredMonitor,
-  event: "failure" | "recovery",
-  result: MonitorResult,
-) {
-  if (!monitor.webhookUrl || !monitor.webhookEvents.includes(event)) return;
-  let delivered=false;
-  try {
-    const webhookUrl = await validatePublicHttpUrl(monitor.webhookUrl);
-    const payload = JSON.stringify({
-      event,
-      monitor: {
-        id: monitor.id,
-        name: monitor.name,
-        method: monitor.operation.method,
-        path: monitor.operation.path,
-      },
-      result,
-    });
-    const headers: Record<string, string> = {
-      "content-type": "application/json",
-      "x-swagger-monitor-event": event,
-    };
-    if (monitor.webhookSecret) {
-      headers["x-swagger-monitor-signature"] =
-        `sha256=${createHmac("sha256", monitor.webhookSecret).update(payload).digest("hex")}`;
-    }
-    const response = await publicTransport.fetch(webhookUrl, {
-      method: "POST",
-      headers,
-      body: payload,
-      cache: "no-store",
-      redirect: "manual",
-      signal: AbortSignal.timeout(5_000),
-    });
-    await response.body?.cancel().catch(() => undefined);
-    delivered=response.ok;
-  } catch {
-    // Webhook delivery never changes the monitor result, and URLs/secrets are
-    // deliberately omitted from logs and public API responses.
-  }
-  await appendLog({event:delivered?'webhook.delivered':'webhook.failed',level:delivered?'info':'warning',monitorId:monitor.id,monitorName:monitor.name}).catch(()=>undefined);
-}
-
 export async function runStoredMonitor(id: string, force = false) {
   const release = await acquireMonitorRunLock(id);
   try {
     const monitor = await getStoredMonitor(id);
-    if (!monitor || (!monitor.enabled && !force)) return monitor;
-    if (!force && Date.parse(monitor.nextRunAt) > Date.now()) return monitor;
+    if (!monitor) return null;
+    if (!force && (!monitor.enabled || Date.parse(monitor.nextRunAt) > Date.now())) {
+      if (deliveryDue(monitor)) await drainNotifications(monitor);
+      return monitor;
+    }
 
     if (monitor.enabled) {
       await updateStoredMonitor(id, (stored) => {
@@ -211,6 +170,7 @@ export async function runStoredMonitor(id: string, force = false) {
     emitActivity({ kind: 'check.started', origin, runId, monitor: activityMonitor(monitor) });
     const result = await performCheck(monitor);
     const updated = await updateStoredMonitor(id, (stored) => {
+      recordTransition(stored, result);
       stored.result = result;
       if (stored.enabled) {
         stored.nextRunAt = new Date(
@@ -221,15 +181,7 @@ export async function runStoredMonitor(id: string, force = false) {
       emitActivity({ kind: 'check.completed', origin, runId, monitor: activityMonitor(monitor), result });
     });
 
-    if (updated) {
-      const event =
-        result.status === "down" && monitor.result?.status !== "down"
-          ? "failure"
-          : result.status === "up" && monitor.result?.status === "down"
-            ? "recovery"
-            : null;
-      if (event) await sendWebhook(monitor, event, result);
-    }
+    if (updated) await drainNotifications(updated);
     return updated;
   } finally {
     await release();
@@ -238,7 +190,7 @@ export async function runStoredMonitor(id: string, force = false) {
 
 export async function runDueMonitors() {
   const due = (await listStoredMonitors()).filter(
-    (monitor) => monitor.enabled && Date.parse(monitor.nextRunAt) <= Date.now(),
+    (monitor) => (monitor.enabled && Date.parse(monitor.nextRunAt) <= Date.now()) || deliveryDue(monitor),
   );
   for (let index = 0; index < due.length; index += 4) {
     await Promise.all(

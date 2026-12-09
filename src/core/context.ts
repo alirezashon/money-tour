@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
-import type { CustomProbe, MonitorActivity, MonitorStorage } from '../types.js';
+import type { CustomProbe, MonitorActivity, MonitorStorage, IncidentNotice, NotificationPolicy } from '../types.js';
 
 export interface MonitorOptions {
   dataDir?: string;
@@ -14,6 +14,10 @@ export interface MonitorOptions {
   customProbes?: Record<string, CustomProbe>;
   maxLogs?: number;
   logRetentionDays?: number;
+  notificationDefaults?: NotificationPolicy;
+  categoryPolicies?: Record<string, NotificationPolicy>;
+  /** Deliver a minimal incident notice using a host-owned destination. */
+  notify?: (notice: IncidentNotice, signal: AbortSignal) => Promise<void>;
   tlsCa?: string | string[];
 }
 export const actorContext = new AsyncLocalStorage<string>();
