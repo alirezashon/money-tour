@@ -106,7 +106,15 @@ test('SMTP negotiates TLS, authenticates, routes the category and threads recove
   });
   await new Promise(resolve=>smtp.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>smtp.close(resolve)));
   const send=createEmailNotifier({host:'localhost',port:smtp.address().port,tlsCa:cert.toString(),user:'fixture',password:'fixture-only',from:'alerts@example.com',to:['default@example.com'],routes:{billing:['billing@example.com']}});
-  const first=notice();await send(first);await send({...first,id:randomUUID(),event:'recovery'});
+  let healthy = true;
+  const service = createMonitorService({ storage: createMemoryStorage(), notify: send,
+    customProbes: { queue: { title: 'Queue', check: async () => ({ ok: healthy }) } } });
+  const monitor = await service.create({ ...check, notificationPolicy: { category: 'billing' } });
+  healthy = false;
+  const failed = await service.run(monitor.id);
+  healthy = true;
+  await service.run(monitor.id);
+  assert.equal((await service.logs({ event: 'notification.delivered' })).items.length, 2);
   assert.deepEqual(recipients,['RCPT TO:<billing@example.com>','RCPT TO:<billing@example.com>']);
-  assert.match(mail[1],new RegExp('In-Reply-To: <'+first.incidentId));assert.ok(mail[0].includes('X-Money-Tour-Category: billing'));
+  assert.match(mail[1],new RegExp('In-Reply-To: <'+failed.incident.id));assert.ok(mail[0].includes('X-Money-Tour-Category: billing'));
 });

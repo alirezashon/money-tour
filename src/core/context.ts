@@ -13,6 +13,7 @@ export interface MonitorOptions {
   allowPing?: boolean;
   customProbes?: Record<string, CustomProbe>;
   maxLogs?: number;
+  scheduledCheckLogs?: 'all' | 'completed';
   logRetentionDays?: number;
   notificationDefaults?: NotificationPolicy;
   categoryPolicies?: Record<string, NotificationPolicy>;

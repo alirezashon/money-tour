@@ -14,6 +14,8 @@ The dashboard opens in English. Select Persian or Arabic in the language menu. A
 
 ## Inside the dashboard
 
+Open the audit log and choose **Export report** to download CSV or JSON for a date range, selected monitors and result statuses. The preview shows the number of matching retained events.
+
 These are screenshots from a running instance with sample services. Open a screenshot for the full-size view.
 
 ![Shift overview with enabled monitors, response time and an active incident](https://alirezashon.github.io/money-tour/screens/overview.webp)

@@ -5,6 +5,8 @@
 - Incident ownership, acknowledgement, maintenance windows and per-monitor or per-category policies for every probe type.
 - Ordered, persistent webhook and host delivery retries with stable event IDs.
 - Category-routed SMTP and a signed webhook receiver for existing applications.
+- Filterable CSV and JSON reports with local date ranges, multi-monitor selection and result counts. Mobile audit cards show translated event names and inline raw details.
+- Probe-specific inventory criteria, a prominent save action and optional completion-only scheduled logging.
 
 ## 0.5.3
 

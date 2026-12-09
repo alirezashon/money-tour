@@ -2,6 +2,7 @@ import { OperatorNav, IncidentQueue, useOperatorView } from './operator-sections
 import { useI18n } from "./i18n";
 import { appPath } from './paths';
 import { CommandProvider, CommandDock } from './command-dock';
+import { probeCriterion } from './probe-criterion';
 import { ManualMonitor } from './manual-monitor';
 import { MonitorSettings } from './monitor-settings';
 import { useRuntime } from './runtime';
@@ -742,7 +743,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                   </span>
                 </div>
                 <MonitorCountdown monitor={monitor} now={live.now} running={live.activeChecks.some(check => check.monitor.id === monitor.id)} />
-                <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px]">
+                <div className="monitor-facts mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px]">
                   <Info
                     label={t("فاصلهٔ بررسی")}
                     value={t("{count} ثانیه", { count: number(monitor.intervalSeconds) })}
@@ -756,7 +757,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                         : `${number(monitor.result.latencyMs)} ms`
                     }
                   />
-                  <Info
+                  {(!monitor.probeType || monitor.probeType === "http" || monitor.probeType === "http2") && <Info
                     label={t("کد پاسخ")}
                     value={
                       monitor.result?.statusCode === null ||
@@ -764,7 +765,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                         ? "—"
                         : `HTTP ${monitor.result.statusCode}`
                     }
-                  />
+                  />}
                   <Info
                     label={t("آخرین بررسی")}
                     value={formatTime(monitor.result?.checkedAt)}
@@ -792,7 +793,7 @@ function WorkspaceContent({ defaultDocsUrl }: { defaultDocsUrl: string }) {
                       <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-1">
                         <ArrowUpRight className="size-3" /> {t("وب‌هوک")}</span>
                     ) : null}
-                    <span>{t("انتظار")}{' '}<bdi>{monitor.expectedStatus}</bdi></span>
+                    <span className="probe-criterion">{probeCriterion(monitor, t, number)}</span>
                   </div>
                   <div className="flex gap-1">
                     <MonitorAction
@@ -1392,7 +1393,7 @@ function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 items-center justify-between gap-2">
       <span className="shrink-0 text-slate-400">{label}</span>
-      <span className="truncate font-semibold text-slate-600">{value}</span>
+      <bdi className="monitor-fact-value font-semibold text-slate-600">{value}</bdi>
     </div>
   );
 }

@@ -5,9 +5,10 @@ import { validateMonitorConfiguration } from './core/validation.js';
 import { previewMonitor, runStoredMonitor, runDueMonitors } from './core/executor.js';
 import { createStoredMonitor, listStoredMonitors, updateStoredMonitor, removeStoredMonitor, toMonitorView, MonitorStoreError, acquireMonitorRunLock } from './core/store.js';
 import { activityMonitor, createActivityHub } from './core/live.js';
-import { validNotificationCategory, PROBE_TYPES, type LiveSnapshot, type LogQuery } from './types.js';
+import { validNotificationCategory, PROBE_TYPES, type LiveSnapshot, type LogQuery, type LogReportFilter } from './types.js';
 import { parsePolicy } from './core/notification-policy.js';
-import { appendLog, readLogs } from './core/logs.js';
+import { parseReportFilter } from './core/log-report.js';
+import { appendLog, readLogReport, readLogs } from './core/logs.js';
 
 export type * from './types.js';
 export type { MonitorOptions } from './core/context.js';
@@ -20,6 +21,8 @@ export { createMemoryStorage } from './storage.js';
 export function createMonitorService(options: MonitorOptions = {}) {
   if(options.maxLogs!==undefined&&(!Number.isInteger(options.maxLogs)||options.maxLogs<100||options.maxLogs>100000))throw new Error('maxLogs must be between 100 and 100000.');
   if(options.logRetentionDays!==undefined&&(!Number.isFinite(options.logRetentionDays)||options.logRetentionDays<1||options.logRetentionDays>3650))throw new Error('logRetentionDays must be between 1 and 3650.');
+  const scheduledCheckLogs = options.scheduledCheckLogs ?? 'all';
+  if (scheduledCheckLogs !== 'all' && scheduledCheckLogs !== 'completed') throw new Error('scheduledCheckLogs must be all or completed.');
   const hub = createActivityHub();
   let logQueue = Promise.resolve();
   let logError = false;
@@ -29,6 +32,7 @@ export function createMonitorService(options: MonitorOptions = {}) {
   }));
   const config = { ...options, categoryPolicies, notificationDefaults: parsePolicy(options.notificationDefaults ?? {}), emitActivity: (activity: Parameters<typeof hub.emitActivity>[0]) => {
     hub.emitActivity(activity);
+    if (scheduledCheckLogs === 'completed' && activity.origin === 'scheduled' && activity.kind === 'check.started') return;
     const actor = actorContext.getStore() ?? (activity.origin === 'scheduled' ? 'scheduler' : 'system');
     logQueue = logQueue.then(() => monitorContext.run(config, async () => {
       await appendLog({ event: activity.kind === 'monitor.changed' ? 'monitor.changed' : `${activity.kind}.${activity.origin}`, monitorId: activity.monitor.id, monitorName: activity.monitor.name, actor,
@@ -37,11 +41,16 @@ export function createMonitorService(options: MonitorOptions = {}) {
     })).catch(() => { logError = true; });
   } };
   const run = <T>(work: () => T) => monitorContext.run(config, work);
+  async function ensureLogsFlushed() {
+    await logQueue;
+    if (logError) throw new MonitorStoreError('ثبت لاگ ممکن نیست؛ فضای ذخیره‌سازی را بررسی کنید.');
+  }
   const service = {
     loadSpec: (url: string) => run(() => loadOpenApiDocument(url)),
     asActor: <T>(actor: string, work: () => T) => actorContext.run(actor.slice(0,120), work),
-    capabilities: () => ({ probeTypes: PROBE_TYPES.filter(type => !(['file','disk'].includes(type) && !options.fileRoots?.length) && !(type === 'system' && !options.allowSystemProbes) && !(type === 'ping' && !options.allowPing) && !(type === 'custom' && !Object.keys(options.customProbes??{}).length)), customProbes: Object.entries(options.customProbes??{}).map(([id,value])=>({id,title:value.title})), maxLogs: options.maxLogs ?? 2000, logRetentionDays: options.logRetentionDays ?? 7 }),
-    logs: (query: LogQuery = {}) => run(async () => { await logQueue; if(logError)throw new MonitorStoreError('ثبت لاگ ممکن نیست؛ فضای ذخیره‌سازی را بررسی کنید.'); return readLogs(query); }),
+    capabilities: () => ({ probeTypes: PROBE_TYPES.filter(type => !(['file','disk'].includes(type) && !options.fileRoots?.length) && !(type === 'system' && !options.allowSystemProbes) && !(type === 'ping' && !options.allowPing) && !(type === 'custom' && !Object.keys(options.customProbes??{}).length)), customProbes: Object.entries(options.customProbes??{}).map(([id,value])=>({id,title:value.title})), scheduledCheckLogs, maxLogs: options.maxLogs ?? 2000, logRetentionDays: options.logRetentionDays ?? 7 }),
+    logReport: (filter: LogReportFilter = {}) => run(async () => { await ensureLogsFlushed(); return readLogReport(parseReportFilter(filter)); }),
+    logs: (query: LogQuery = {}) => run(async () => { await ensureLogsFlushed(); return readLogs(query); }),
     flush: () => logQueue,
     preview: (input: unknown) => run(async () => { const result=await previewMonitor(await validateMonitorConfiguration(input)); await logQueue; return result; }),
     list: () => run(async () => (await listStoredMonitors()).map(toMonitorView)),

@@ -18,7 +18,7 @@ function viewFromUrl(): View {
 export function useOperatorView() {
   const [view,setView] = useState<View>(viewFromUrl);
   useEffect(() => {
-    const onNavigate = () => { setView(viewFromUrl()); window.scrollTo(0,0); };
+    const onNavigate = () => { setView(viewFromUrl()); document.querySelector('.monitor-app')?.scrollTo(0,0); window.scrollTo(0,0); };
     window.addEventListener('hashchange',onNavigate);
     return () => window.removeEventListener('hashchange',onNavigate);
   },[]);

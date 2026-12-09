@@ -15,6 +15,16 @@ export function DockActions({active,busy=false,children}:{active:boolean;busy?:b
 export function CommandDock({count,total,busy,onAction,onClear}:{count:number;total:number;busy:boolean;onAction:(action:'run'|'pause'|'resume'|'delete')=>void;onClear:()=>void}){
   const {t,number,dir}=useI18n();const {canRun,canManage}=useRuntime();const context=useContext(Context);const [open,setOpen]=useState(false);const root=useRef<HTMLElement>(null);const toggle=useRef<HTMLButtonElement>(null);const panel=useRef<HTMLElement>(null);const id=useId();
   useEffect(()=>{if(!open)return;panel.current?.querySelector('button')?.focus();const dismiss=(event:PointerEvent)=>{if(event.target instanceof Node&&!root.current?.contains(event.target))setOpen(false);};const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);toggle.current?.focus();}};document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',escape);};},[open]);
+  useEffect(() => {
+    const dock = root.current;
+    const workspace = dock?.closest<HTMLElement>('.monitor-app');
+    if (!dock || !workspace) return;
+    const resize = () => workspace.style.setProperty('--command-dock-height', dock.offsetHeight + 'px');
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(dock);
+    return () => { observer.disconnect(); workspace.style.removeProperty('--command-dock-height'); };
+  }, []);
   const working=busy||context.busy;
   return <aside ref={root} dir={dir} className="monitor-command-dock" aria-label={t('مرکز کنترل پایش')}>
     <section ref={panel} id={id} className="dock-panel" hidden={!open} aria-label={t('عملیات پایش')}><header><strong><ListChecks size={17}/>{t('عملیات پایش')}</strong><button onClick={()=>{setOpen(false);toggle.current?.focus();}} aria-label={t('بستن عملیات')}><X size={17}/></button></header>

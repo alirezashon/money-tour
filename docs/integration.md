@@ -70,6 +70,16 @@ location ^~ /monitor/ {
 
 No trailing slash on `proxy_pass` preserves `/monitor/`. SSE needs buffering disabled. Change proxy locations and `basePath` together for `/monit`. Never expose the data directory as static assets.
 
+## Audit report API
+
+A caller with read permission can post JSON to `<basePath>/api/logs/report`. Use `format: "preview"` for the count and monitor choices, or `"json"` / `"csv"` to download the matching events from one retained snapshot. Use ISO 8601 UTC timestamps with milliseconds for `from` (inclusive) and `until` (exclusive). The dashboard converts the last selected local day to the next local midnight.
+
+```json
+{"format":"preview","filter":{"monitorIds":["example-monitor"],"statuses":["up","down"],"level":"info"}}
+```
+
+Each list matches any selected value. Different filters apply together. An empty list includes all values. Available statuses are `up`, `down`, `unknown` and `none` (an event with no check result). Text and severity use the audit log filters. JSON retains the original event object. CSV includes UTC time, event code, monitor name and ID, actor, status, latency, HTTP status, message and metrics.
+
 ## Scheduling and processes
 
 Handler/server scheduling is enabled by default. Set `scheduler: false` and call `handler.service.runDue()` from your existing scheduler if preferred. The library offers `startScheduler()`. Polling defaults to five seconds; each monitor has its own interval. Manual checks can run paused monitors; scheduled checks skip paused/not-due monitors and execute at most four at a time.
