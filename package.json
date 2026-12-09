@@ -1,6 +1,6 @@
 {
   "name": "money-tour",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "Money Tour â€” an embeddable monitoring console for Node.js with live checks, incident triage and encrypted audit logs",
   "type": "module",
   "license": "MIT",
@@ -20,6 +20,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./email-webhook": {
+      "types": "./dist/email-webhook.d.ts",
+      "import": "./dist/email-webhook.js",
+      "default": "./dist/email-webhook.js"
+    },
+    "./email": {
+      "types": "./dist/email.d.ts",
+      "import": "./dist/email.js",
+      "default": "./dist/email.js"
     },
     "./server": {
       "types": "./dist/server.d.ts",
@@ -54,6 +64,7 @@
     "prepare": "node scripts/prepare.mjs"
   },
   "dependencies": {
+    "nodemailer": "10.6.5",
     "ws": "8.23.1",
     "yaml": "2.9.1"
   },
@@ -62,6 +73,7 @@
     "@tailwindcss/cli": "4.3.5",
     "@tanstack/react-query": "^5.101.2",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/ws": "^8.18.2",

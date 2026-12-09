@@ -80,7 +80,7 @@ app.use((req, res, next) => {
 - HTTP/HTTPS, HTTP/2, TCP, TLS certificates, DNS, UDP, WebSocket, SMTP, IMAP, POP3, FTP, SSH, Redis, MQTT, optional ICMP, file freshness, disk space, system metrics, heartbeat and custom Node.js adapters.
 - Actual checks, deadlines, response/text/JSON assertions and latency thresholds. [Exact protocol behavior and limits](https://alirezashon.github.io/money-tour/docs/probes/).
 - Live SSE dashboard, dark/light, Persian/English/Arabic, RTL/LTR, floating action dock, selection and batch run/pause/resume/delete. CSS animations respect reduced-motion settings.
-- Name/timing editing, failure/recovery webhooks, persistent logs, filters, pagination and JSON/CSV export. Full configuration replacement through the library/API.
+- Per-monitor notification policies, category-routed SMTP, incident acknowledgement, retryable failure/recovery webhooks, persistent logs, filters, pagination and JSON/CSV export. Full configuration replacement through the library/API.
 - Default encrypted file storage or your own `MonitorStorage` adapter. Defaults: 2,000 events and seven days. [Storage, paths and backups](https://alirezashon.github.io/money-tour/docs/storage/).
 - MIT-licensed source and build scripts. [Customization](https://alirezashon.github.io/money-tour/docs/contribute/).
 
