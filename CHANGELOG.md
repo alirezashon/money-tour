@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — release candidate
+
+- Incident ownership, acknowledgement, maintenance windows and per-monitor or per-category policies for every probe type.
+- Ordered, persistent webhook and host delivery retries with stable event IDs.
+- Category-routed SMTP and a signed webhook receiver for existing applications.
+
 ## 0.5.3
 
 - Ship compiled runtime files, dashboard assets, the README and license notices in the npm package. Source and examples are available on GitHub.

@@ -1,4 +1,5 @@
 import { validatePublicHttpUrl } from "./guard.js";
+import { parsePolicy } from './notification-policy.js';
 import { validateProbeMonitor } from './probe-validation.js';
 import {
   MONITOR_METHODS,
@@ -178,7 +179,8 @@ function parseOperation(value: unknown): MonitorOperation {
 
 export async function validateMonitorConfiguration(value: unknown) {
   const input = record(value);
-  if (input.probe) return validateProbeMonitor(input);
+  const policy = input.notificationPolicy === undefined ? {} : { notificationPolicy: parsePolicy(input.notificationPolicy) };
+  if (input.probe) return { ...await validateProbeMonitor(input), ...policy };
   const operation = parseOperation(input.operation);
   const name =
     text(input.name, "نام پایش", 120) || operation.summary || operation.path;
@@ -283,6 +285,7 @@ export async function validateMonitorConfiguration(value: unknown) {
     : ["failure", "recovery"];
 
   return {
+    ...policy,
     name,
     sourceUrl: source.toString().replace(/\/$/, ""),
     serverUrl: server.toString().replace(/\/$/, ""),

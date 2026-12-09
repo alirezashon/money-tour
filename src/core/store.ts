@@ -257,6 +257,7 @@ export function toMonitorView(monitor: StoredMonitor): MonitorView {
     webhookUrl,
     webhookSecret,
     probe,
+    pendingNotifications: _pendingNotifications,
     ...publicMonitor
   } = monitor;
   void pathParameters;

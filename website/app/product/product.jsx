@@ -4,6 +4,7 @@ import { pageMetadata, siteUrl, repoUrl } from '../seo';
 import { sections, features, stages } from './catalog';
 import NetworkRoadmap from './network-roadmap';
 import Plans from './plans';
+import IncidentPreview from './incident-preview';
 import { workspaceUrl } from '../workspace-url';
 import './product.css';
 
@@ -27,7 +28,8 @@ function Features({ fa }) {
 }
 
 function Roadmap({ fa }) {
-  return <><p>{fa ? 'بازبینی در ۶ دسامبر ۲۰۲۶. این ترتیب پیشنهادی توسعه است و تاریخ انتشار به بازخورد اپراتورها و نتیجهٔ آزمایش‌ها بستگی دارد.' : 'Reviewed December 6, 2026. These are proposed priorities. Release timing depends on operator feedback and the results of each milestone.'}</p>
+  return <><p>{fa ? 'بازبینی در ۹ دسامبر ۲۰۲۶. این ترتیب پیشنهادی توسعه است و تاریخ انتشار به بازخورد اپراتورها و نتیجهٔ آزمایش‌ها بستگی دارد.' : 'Reviewed December 9, 2026. These are proposed priorities. Release timing depends on operator feedback and the results of each milestone.'}</p>
+    <IncidentPreview fa={fa}/>
     <NetworkRoadmap fa={fa}/>
     <section><h2>{fa ? 'مسیر توسعهٔ نرم‌افزار' : 'Software milestones'}</h2>
       <ol className="stage-list">{stages.map(([en, body, test, title, detail, check, ref, url]) => {
