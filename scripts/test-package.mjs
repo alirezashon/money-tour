@@ -29,6 +29,10 @@ try {
   await writeFile(join(temporary, 'check.mjs'), `import assert from 'node:assert/strict';
 import { createMonitorService, createMemoryStorage, parseOpenApiDocument } from 'money-tour';
 import { createMonitorServer } from 'money-tour/server';
+import { createEmailNotifier } from 'money-tour/email';
+import { createEmailWebhookHandler } from 'money-tour/email-webhook';
+assert.equal(typeof createEmailNotifier, 'function');
+assert.equal(typeof createEmailWebhookHandler, 'function');
 import {createRequire} from 'node:module';
 assert.equal(typeof createRequire(import.meta.url)('money-tour/server').createMonitorHandler,'function');
 assert.equal(typeof createMonitorService, 'function');
