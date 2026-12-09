@@ -1,7 +1,7 @@
 {
   "name": "money-tour",
   "version": "0.6.0",
-  "description": "Money Tour â€” an embeddable monitoring console for Node.js with live checks, incident triage and encrypted audit logs",
+  "description": "Money Tour — an embeddable monitoring console for Node.js with live checks, incident triage and encrypted audit logs",
   "type": "module",
   "license": "MIT",
   "repository": {
