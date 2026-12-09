@@ -270,5 +270,11 @@ export function toMonitorView(monitor: StoredMonitor): MonitorView {
     headerNames: Object.keys(headers),
     hasWebhook: Boolean(monitor.webhookUrl),
     probeType: probe?.type,
+    probeCriteria: probe && {
+      recordType: probe.recordType, minDays: probe.minDays, maxAgeSeconds: probe.maxAgeSeconds,
+      minFreePercent: probe.minFreePercent, maxCpuPercent: probe.maxCpuPercent,
+      maxMemoryPercent: probe.maxMemoryPercent, maxLatencyMs: probe.maxLatencyMs,
+      matchesContent: Boolean(probe.contains || ((probe.type === 'http' || probe.type === 'http2') && probe.jsonPath)),
+    },
   };
 }
