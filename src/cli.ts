@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
-import { createMonitorService } from './index.js';
+import { createMonitorService, type MonitorOptions } from './index.js';
 import { createMonitorServer, DEFAULT_SPEC_URL } from './server.js';
 
 try {
@@ -14,7 +14,7 @@ try {
     expected: { type: 'string' }, timeout: { type: 'string' },
     'probe-file': { type: 'string' }, 'allow-host': { type: 'string', multiple: true },
     'file-root': { type: 'string', multiple: true }, system: { type: 'boolean' }, ping: { type: 'boolean' },
-    language: { type: 'string' }, 'max-logs': { type: 'string' }, 'retention-days': { type: 'string' },
+    language: { type: 'string' }, 'max-logs': { type: 'string' }, 'retention-days': { type: 'string' }, 'scheduled-logs': { type: 'string' },
   } });
   if (values.version) { console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version); process.exit(0); }
   if (values.help) {
@@ -43,6 +43,7 @@ check  Run one manual probe (--probe-file) or read-only OpenAPI operation.
 --language LANG   Dashboard language: en (default), fa or ar
 --max-logs COUNT   Maximum retained log entries (default: 2000)
 --retention-days N Log retention in days (default: 7)
+--scheduled-logs MODE  Store all scheduled events or only completed checks (all|completed; default: all)
 
 Environment: MONITOR_SPEC_URL, MONITOR_HOST, MONITOR_PORT,
 MONITOR_STORE_DIR, MONITOR_ENCRYPTION_KEY, MONITOR_ACCESS_TOKEN,
@@ -52,7 +53,10 @@ Use Node --env-file for optional .env loading.`);
   }
   const command = positionals[0] ?? 'serve';
   const specUrl = values.spec ?? process.env.MONITOR_SPEC_URL ?? DEFAULT_SPEC_URL;
-  const monitorOptions = {
+  const scheduledCheckLogs = values['scheduled-logs'] ?? process.env.MONITOR_SCHEDULED_LOGS ?? 'all';
+  if (scheduledCheckLogs !== 'all' && scheduledCheckLogs !== 'completed') throw new Error('--scheduled-logs must be all or completed.');
+  const monitorOptions: MonitorOptions = {
+    scheduledCheckLogs,
     dataDir: values['data-dir'],
     allowedHosts: values['allow-host'] ?? process.env.MONITOR_ALLOWED_HOSTS?.split(',').map(item=>item.trim()).filter(Boolean),
     fileRoots: values['file-root'] ?? process.env.MONITOR_FILE_ROOTS?.split(';').map(item=>item.trim()).filter(Boolean),

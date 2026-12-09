@@ -18,15 +18,15 @@ function mailbox(value: string) {
   return value;
 }
 function recipients(values: string[]) {
-  if (!Array.isArray(values) || !values.length || values.length > 25) throw new Error('Expected 1â€“25 notification recipients');
+  if (!Array.isArray(values) || !values.length || values.length > 25) throw new Error('Expected 1–25 notification recipients');
   return [...new Set(values.map(mailbox))];
 }
 export function notificationMessage(notice: IncidentNotice) {
   const name = notice.monitor.name.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 120);
   const status = notice.event === 'failure' ? 'Down' : 'Recovered';
   return {
-    subject: `[Money Tour][${notice.category}] ${status} Â· ${name}`,
-    text: [`${name} Â· ${status}`, notice.at, `Category: ${notice.category}`, `Incident: ${notice.incidentId}`].join('\n'),
+    subject: `[Money Tour][${notice.category}] ${status} · ${name}`,
+    text: [`${name} · ${status}`, notice.at, `Category: ${notice.category}`, `Incident: ${notice.incidentId}`].join('\n'),
   };
 }
 export function createEmailNotifier(options: EmailOptions) {

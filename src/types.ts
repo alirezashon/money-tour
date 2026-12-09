@@ -117,6 +117,14 @@ export interface MonitorLog {
   actor: string;
   result?: MonitorResult;
 }
+export interface LogReportFilter {
+  from?: string;
+  until?: string;
+  monitorIds?: string[];
+  statuses?: Array<MonitorStatus | 'none'>;
+  level?: MonitorLog['level'];
+  search?: string;
+}
 export interface LogQuery { monitorId?: string; level?: string; event?: string; search?: string; before?: string; limit?: number; }
 export interface MonitorData { version: 1; monitors: StoredMonitor[]; logs?: MonitorLog[]; }
 export interface MonitorStorage {
@@ -187,4 +195,5 @@ export type MonitorView = Omit<
   headerNames: string[];
   hasWebhook: boolean;
   probeType?: ProbeType;
+  probeCriteria?: Pick<ProbeConfiguration, 'recordType' | 'minDays' | 'maxAgeSeconds' | 'minFreePercent' | 'maxCpuPercent' | 'maxMemoryPercent' | 'maxLatencyMs'> & { matchesContent: boolean };
 };

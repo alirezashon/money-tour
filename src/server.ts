@@ -1,6 +1,10 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { exportChunks } from './core/log-report.js';
+import type { LogReportFilter } from './types.js';
 import { extname } from 'node:path';
 import { createMonitorService, MonitorStoreError, MonitorValidationError, OpenApiError, type MonitorOptions } from './index.js';
 
@@ -130,6 +134,19 @@ function createHandler(options: HandlerOptions) {
       if (path.startsWith('/api/')) {
         requirePermission('read');
         if (method==='GET'&&path==='/api/logs')return send(await service.logs({monitorId:url.searchParams.get('monitorId')??undefined,level:url.searchParams.get('level')??undefined,event:url.searchParams.get('event')??undefined,search:url.searchParams.get('search')??undefined,before:url.searchParams.get('before')??undefined,limit:Number(url.searchParams.get('limit')??100)}));
+        if (method === 'POST' && path === '/api/logs/report') {
+          const input = record(await readJson(request));
+          const format = input.format ?? 'preview';
+          if (format !== 'preview' && format !== 'csv' && format !== 'json') throw new HttpError('قالب گزارش معتبر نیست.');
+          const report = await service.logReport(input.filter as LogReportFilter | undefined);
+          if (format === 'preview') return send({ count: report.items.length, monitors: report.monitors });
+          response.setHeader('content-type', format === 'csv' ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8');
+          response.setHeader('content-disposition', 'attachment; filename="money-tour-report.' + format + '"');
+          response.setHeader('cache-control', 'no-store');
+          try { await pipeline(Readable.from(exportChunks(report.items, format)), response); }
+          catch (error) { if (!response.destroyed) throw error; }
+          return true;
+        }
         if(method==='POST'&&path==='/api/actions'){
           const input=record(await readJson(request));const action=input.action as 'run'|'pause'|'resume'|'delete';requirePermission(action==='run'?'run':'manage');return send(await act(()=>service.batch(action,input.ids as string[])));
         }
