@@ -12,6 +12,42 @@ export interface PublicMonitorStatus {
 }
 export type MonitorEvent = "failure" | "recovery";
 
+export const NOTIFICATION_CATEGORIES = ['application', 'network', 'infrastructure', 'heartbeat'] as const;
+export type NotificationCategory = string;
+export function validNotificationCategory(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(value) && !['constructor','prototype'].includes(value);
+}
+export interface IncidentNotice {
+  id: string;
+  incidentId: string;
+  event: MonitorEvent;
+  category: NotificationCategory;
+  monitor: { id: string; name: string };
+  at: string;
+}
+export interface Incident {
+  id: string;
+  openedAt: string;
+  announced: boolean;
+  failures?: number;
+  acknowledgedBy?: string;
+}
+export interface NotificationPolicy {
+  category?: NotificationCategory;
+  events?: MonitorEvent[];
+  channels?: Array<'webhook' | 'host'>;
+  failures?: number;
+  owner?: string;
+  maintenanceUntil?: string;
+}
+export interface PendingNotification {
+  notice: IncidentNotice;
+  channel: 'webhook' | 'host';
+  attempts: number;
+  dueAt: number;
+  result: MonitorResult;
+}
+
 export interface MonitorParameter {
   name: string;
   in: "path" | "query" | "header" | "cookie";
@@ -132,10 +168,14 @@ export interface StoredMonitor {
   nextRunAt: string;
   result: MonitorResult | null;
   probe?: ProbeConfiguration;
+  notificationPolicy?: NotificationPolicy;
+  incident?: Incident;
+  pendingNotifications?: PendingNotification[];
 }
 
 export type MonitorView = Omit<
   StoredMonitor,
+  | "pendingNotifications"
   | "pathParameters"
   | "queryParameters"
   | "headers"

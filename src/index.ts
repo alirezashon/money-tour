@@ -5,7 +5,8 @@ import { validateMonitorConfiguration } from './core/validation.js';
 import { previewMonitor, runStoredMonitor, runDueMonitors } from './core/executor.js';
 import { createStoredMonitor, listStoredMonitors, updateStoredMonitor, removeStoredMonitor, toMonitorView, MonitorStoreError, acquireMonitorRunLock } from './core/store.js';
 import { activityMonitor, createActivityHub } from './core/live.js';
-import { PROBE_TYPES, type LiveSnapshot, type LogQuery } from './types.js';
+import { validNotificationCategory, PROBE_TYPES, type LiveSnapshot, type LogQuery } from './types.js';
+import { parsePolicy } from './core/notification-policy.js';
 import { appendLog, readLogs } from './core/logs.js';
 
 export type * from './types.js';
@@ -22,7 +23,11 @@ export function createMonitorService(options: MonitorOptions = {}) {
   const hub = createActivityHub();
   let logQueue = Promise.resolve();
   let logError = false;
-  const config = { ...options, emitActivity: (activity: Parameters<typeof hub.emitActivity>[0]) => {
+  const categoryPolicies = Object.fromEntries(Object.entries(options.categoryPolicies ?? {}).map(([name, policy]) => {
+    if (!validNotificationCategory(name)) throw new Error('Invalid notification category');
+    return [name, parsePolicy(policy)];
+  }));
+  const config = { ...options, categoryPolicies, notificationDefaults: parsePolicy(options.notificationDefaults ?? {}), emitActivity: (activity: Parameters<typeof hub.emitActivity>[0]) => {
     hub.emitActivity(activity);
     const actor = actorContext.getStore() ?? (activity.origin === 'scheduled' ? 'scheduler' : 'system');
     logQueue = logQueue.then(() => monitorContext.run(config, async () => {
@@ -78,16 +83,26 @@ export function createMonitorService(options: MonitorOptions = {}) {
       const configuration=await validateMonitorConfiguration(input);
       const release=await acquireMonitorRunLock(id);
       try {
-        const stored=await updateStoredMonitor(id,monitor=>{delete monitor.probe;Object.assign(monitor,configuration);monitor.result=null;monitor.nextRunAt=new Date().toISOString();});
+        const stored=await updateStoredMonitor(id,monitor=>{delete monitor.probe;delete monitor.notificationPolicy;delete monitor.incident;delete monitor.pendingNotifications;Object.assign(monitor,configuration);monitor.result=null;monitor.nextRunAt=new Date().toISOString();});
         if(stored){hub.emitActivity({kind:'monitor.changed',origin:'configuration',monitor:activityMonitor(stored)});await appendLog({event:'monitor.reconfigured',level:'info',monitorId:id,monitorName:stored.name});}
         return stored?toMonitorView(stored):null;
       } finally {await release();}
     }),
     updateSettings: (id:string, input:Record<string,unknown>) => run(async () => {
       const updates:Record<string,string|number>={};
+      const policy = input.notificationPolicy === undefined ? undefined : parsePolicy(input.notificationPolicy);
+      const acknowledge = input.acknowledgeIncident;
+      if (acknowledge !== undefined && typeof acknowledge !== 'string') throw new Error('Invalid incident');
       if(input.name!==undefined){if(typeof input.name!=='string'||!input.name.trim()||input.name.length>120)throw new Error('Invalid name');updates.name=input.name.trim();}
       for(const [key,min,max] of [['intervalSeconds',10,86400],['timeoutSeconds',1,120]] as const)if(input[key]!==undefined){const n=Number(input[key]);if(!Number.isInteger(n)||n<min||n>max)throw new Error('Invalid interval');updates[key]=n;}
-      const stored=await updateStoredMonitor(id,monitor=>{Object.assign(monitor,updates);});
+      const stored=await updateStoredMonitor(id, monitor => {
+        if (typeof acknowledge === 'string') {
+          if (!monitor.incident || monitor.incident.id !== acknowledge) throw new Error('Incident has changed');
+          monitor.incident.acknowledgedBy ??= actorContext.getStore() ?? 'operator';
+        }
+        if (policy) monitor.notificationPolicy = policy;
+        Object.assign(monitor,updates);
+      });
       if(stored){hub.emitActivity({kind:'monitor.changed',origin:'configuration',monitor:activityMonitor(stored)});await appendLog({event:'monitor.updated',level:'info',monitorId:id,monitorName:stored.name});}
       return stored?toMonitorView(stored):null;
     }),
