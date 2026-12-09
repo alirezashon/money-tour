@@ -22,7 +22,9 @@ Use the live view to see in-flight checks, recent response times and the event s
 
 ## Audit logs and notifications
 
-Filter by monitor, text or level. Select an event for detail or export results as JSON or CSV for a shift report. Configure failure and recovery webhooks when creating a monitor. Receivers can verify the signature before processing an alert.
+Filter by monitor, text or level. On narrow screens, each event displays its timestamp, severity, localized title, monitor, actor and result together. Select its title to expand the original event code and raw details,. Open **Export report** to select inclusive local calendar dates, any combination of result statuses, and one or more monitors. Empty selections include all choices. “No check result” includes events such as configuration changes. The monitor selector includes deleted monitors while their history is retained. Expand additional filters to adjust severity or search. Preview the match count and download CSV or JSON containing every matching retained event. Each download reads the current store once, so newer activity may change the count after preview. Loading, an empty history and filters with no matches have distinct states. The audit page shows the host's age and count limits and its scheduled logging mode. [Log sizing and scheduled checks](storage.md)
+
+The inventory shows the success condition for each probe. For example a DNS check requires at least one record of its configured type and any configured content match, while HTTP checks use the expected status. Configure failure and recovery webhooks when creating a monitor. Receivers can verify the signature before processing an alert.
 
 ![Audit log with sample check events](../website/public/screens/logs.webp)
 

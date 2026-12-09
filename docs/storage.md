@@ -60,7 +60,11 @@ Do not restore active lock files. Do not commit stores/keys/`.env`/backups or pl
 
 ## Retention
 
-`maxLogs`: default 2,000, range 100–100,000. `logRetentionDays`: default 7, range 1–3,650. Both limits apply. Log writes prune expired rows; reads immediately hide expired rows. With no writes, expired data may remain encrypted on disk until the next mutation. Deleted monitors keep their history until retention expires.
+`maxLogs`: default 2,000, range 100–100,000. `logRetentionDays`: default 7, range 1–3,650. The first limit reached removes the oldest entries. With one monitor running every 77 seconds, the default two events per scheduled check fill 2,000 slots in about 21 hours. Seven days at this interval require about 15,710 slots for scheduled checks alone. Manual runs, other monitors, settings updates and notifications share the same capacity.
+
+Set `scheduledCheckLogs: 'completed'`, `--scheduled-logs completed` or `MONITOR_SCHEDULED_LOGS=completed` to store one result per scheduled check. This roughly doubles the same example to 43 hours. Manual and preview checks keep both events, and live start signals remain available. Use `'all'` (default) to retain scheduled starts. Size the count independently with `maxLogs` / `--max-logs` / `MONITOR_MAX_LOGS` and the age with `logRetentionDays` / `--retention-days` / `MONITOR_LOG_RETENTION_DAYS`.
+
+ Log writes prune expired rows; reads immediately hide expired rows. With no writes, expired data may remain encrypted on disk until the next mutation. Deleted monitors keep their history until retention expires.
 
 Logs include time, event, monitor ID/name, actor, status, latency and numeric metrics. They omit response bodies, headers, credentials, webhook secrets and custom-probe config. Use non-sensitive display names. The separate live feed retains 60 events in memory. Exports contain at most 1,000 filtered rows; use API cursors for larger reads. Logs are operational history, not a tamper-evident compliance ledger.
 
