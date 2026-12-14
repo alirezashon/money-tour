@@ -4,8 +4,8 @@ export const sections = {
     fa: ['قابلیت‌های پایش', 'پروتکل‌های داخلی مانی‌تور، ورود از OpenAPI، نتایج زنده، لاگ رویدادها و اتصال به سطح دسترسی پنل Node.js را ببینید.'],
   },
   plans: {
-    en: ['Plans and report retention', 'Compare the free Money Tour browser trial, hosted report history and self-hosted npm package. See daily limits, prices and how long reports remain available.'],
-    fa: ['پلن‌ها و نگهداری گزارش', 'سقف روزانه، قیمت و مدت نگهداری گزارش را در دموی رایگان و پلن‌های میزبانی مانی‌تور با نصب روی سرور خودتان مقایسه کنید.'],
+    en: ['Plans and report retention', 'Explore online monitoring on Payesho and the open-source Money Tour npm package.'],
+    fa: ['پلن‌ها و نگهداری گزارش', 'با پایش آنلاین در پایه‌شو و پکیج متن‌باز مانی‌تور آشنا شوید.'],
   },
   roadmap: {
     en: ['npm monitor roadmap', 'Explore plans for Cisco routers and switches, ISP uplinks, radio backhaul and tower power, alongside milestones for alerts, service objectives and telemetry.'],

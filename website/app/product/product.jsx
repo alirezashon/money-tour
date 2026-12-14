@@ -24,7 +24,7 @@ export function ProductLinks({ fa = false, current }) {
 
 function Features({ fa }) {
   return <><div className="feature-grid">{features.map(([en, desc, title, detail, guide]) => <article key={en}><h2>{fa ? title : en}</h2><p>{fa ? detail : desc}</p><Link href={'/docs/' + (fa && guide === 'operations' ? 'operations-fa' : guide)}>{fa ? 'راهنمای فنی' : 'Read the guide'}</Link></article>)}</div>
-    <section><h2>{fa ? 'بدون نصب امتحان کنید' : 'Try it without installing'}</h2><p>{fa ? 'دموی مرورگر روی سه مقصد مانی‌تور اجرا می‌شود. برای پایش مستمر سرویس‌های خودتان، پکیج را روی میزبان نصب کنید.' : 'The browser trial checks three Money Tour endpoints. Install the package in your app to monitor your own services continuously.'}</p><a href={workspaceUrl(fa)}>{fa ? 'باز کردن دمو' : 'Open the browser trial'}</a></section></>;
+    <section><h2>{fa ? 'بدون نصب امتحان کنید' : 'Try it without installing'}</h2><p>{fa ? 'برای آشنایی با فضای پایش آنلاین به پایه‌شو بروید. برای نصب مستقل، از راهنمای مانی‌تور استفاده کنید.' : 'Visit Payesho to explore online monitoring, or install Money Tour in your own app.'}</p><a href={workspaceUrl(fa)}>{fa ? 'باز کردن دمو' : 'Open the browser trial'}</a></section></>;
 }
 
 function Roadmap({ fa }) {
