@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdir, writeFile, copyFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile, copyFile, readFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 
@@ -7,6 +7,7 @@ function run(script, args) {
   const result = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' });
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
+await rm('dist', { recursive: true, force: true });
 run('node_modules/typescript/bin/tsc', ['-p', 'tsconfig.json']);
 await mkdir('dist/public', { recursive: true });
 await copyFile('brand/money-tour.webp','dist/public/money-tour.webp');
@@ -25,5 +26,5 @@ async function assetRevision(name) {
 }
 const [styleRevision, scriptRevision] = await Promise.all(['styles.css', 'app.js'].map(assetRevision));
 await writeFile('dist/public/index.html', `<!doctype html>
-<html lang="__MONITOR_LANGUAGE__" dir="__MONITOR_DIRECTION__" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="monitor-language" content="__MONITOR_LANGUAGE__"><meta name="monitor-base-path" content="__MONITOR_BASE_PATH__"><meta name="color-scheme" content="dark light"><script src="__MONITOR_BASE_PATH__/theme.js"></script><link rel="icon" href="__MONITOR_BASE_PATH__/money-tour.webp"><title>Money Tour</title><link rel="stylesheet" href="__MONITOR_BASE_PATH__/styles.css?v=${styleRevision}"><link rel="stylesheet" href="__MONITOR_BASE_PATH__/app.css"></head><body><div id="root"></div><script type="module" src="__MONITOR_BASE_PATH__/app.js?v=${scriptRevision}"></script></body></html>`);
+<html lang="__MONITOR_LANGUAGE__" dir="__MONITOR_DIRECTION__" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="monitor-language" content="__MONITOR_LANGUAGE__"><meta name="monitor-base-path" content="__MONITOR_BASE_PATH__"><meta name="color-scheme" content="dark light"><script src="__MONITOR_BASE_PATH__/theme.js"></script><link rel="icon" href="__MONITOR_BASE_PATH__/money-tour.webp"><title>Money Tour</title><link rel="stylesheet" href="__MONITOR_BASE_PATH__/styles.css?v=${styleRevision}">__MONITOR_FONT__</head><body><div id="root"></div><script type="module" src="__MONITOR_BASE_PATH__/app.js?v=${scriptRevision}"></script></body></html>`);
 console.log('Built library, CLI, types and dashboard.');

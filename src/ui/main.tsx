@@ -4,12 +4,12 @@ import { ArrowUpLeft, Globe2, Moon, Sun } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import '@fontsource-variable/vazirmatn';
 import { MonitorWorkspace } from './monitor-workspace';
 import { PublicMonitor } from './public-monitor';
 import { appPath, currentPath, preferenceKey } from './paths';
 import type { Language } from './locale';
 import { RuntimeContext, type RuntimeConfig } from './runtime';
+import { TelemetryPanel } from './telemetry-panel';
 import { LogsPanel } from './logs-panel';
 
 const queryClient = new QueryClient();
@@ -39,10 +39,10 @@ function App() {
     const response = await fetch(appPath('/api/session'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
     setToken('');
     if (response.ok) await load(); else setError('کلید دسترسی معتبر نیست.');
-  }}><h1 className="text-xl font-bold">{t("ورود به مانیتور")}</h1><label>{t("کلید دسترسی")}<input type="password" autoComplete="current-password" value={token} onChange={event => setToken(event.target.value)} className="mt-2 w-full rounded-lg border p-2" /></label><button className="rounded-lg bg-violet-700 p-2 text-white">{t("ورود")}</button>{error && <p role="alert">{message(error)}</p>}</form> : currentPath() === '/status' ? <PublicMonitor signedIn={config.authenticated} /> : currentPath() === '/logs' ? <LogsPanel /> : <MonitorWorkspace defaultDocsUrl={config.defaultSpecUrl} />;
+  }}><h1 className="text-xl font-bold">{t("ورود به مانیتور")}</h1><label>{t("کلید دسترسی")}<input type="password" autoComplete="current-password" value={token} onChange={event => setToken(event.target.value)} className="mt-2 w-full rounded-lg border p-2" /></label><button className="rounded-lg bg-violet-700 p-2 text-white">{t("ورود")}</button>{error && <p role="alert">{message(error)}</p>}</form> : currentPath() === '/status' ? <PublicMonitor signedIn={config.authenticated} /> : currentPath() === '/telemetry' ? <TelemetryPanel /> : currentPath() === '/logs' ? <LogsPanel /> : <MonitorWorkspace defaultDocsUrl={config.defaultSpecUrl} />;
   return <RuntimeContext.Provider value={config}><div className="monitor-app">
     <div className="ambient-background" aria-hidden="true"><div className="ambient-grid" />{Array.from({ length: 7 }, (_, index) => <i className="ambient-bubble" key={index} style={{ '--i': index } as CSSProperties} />)}</div>
-    <div className="app-container"><header className="app-topbar"><a className="brand" href={appPath()} aria-label={config?.branding?.name || "Money Tour"}><img className="money-emblem" src={appPath("/money-tour.webp")} alt="" width="46" height="46"/><span><strong dir="ltr">{config?.branding?.name || <>MONEY<span>TOUR</span></>}</strong><small>{config?.branding?.tagline || t("دید کامل. کنترل دقیق.")}</small></span></a><nav className="main-navigation" aria-label={t("ناوبری اصلی")}><a href={appPath()} aria-current={currentPath() === '/' ? 'page' : undefined}>{t("اتاق کنترل")}</a><a href={appPath("/status")} aria-current={currentPath() === '/status' ? 'page' : undefined}>{t("وضعیت عمومی")}<ArrowUpLeft size={12} /></a>{config?.authenticated && <a href={appPath("/logs")} aria-current={currentPath() === "/logs" ? "page" : undefined}>{t("لاگ‌ها")}</a>}</nav><div className="app-preferences"><LanguageControls /><ThemeControls /></div></header>{content}<footer className="app-footer"><span><span className="signal-dot" /> {t("با هر سیگنال، یک قدم جلوتر.")}</span><span dir="ltr">MONEY TOUR <span className="footer-separator">/</span> CONTROL ROOM</span></footer></div>
+    <div className="app-container"><header className="app-topbar"><a className="brand" href={appPath()} aria-label={config?.branding?.name || "Money Tour"}><img className="money-emblem" src={appPath("/money-tour.webp")} alt="" width="46" height="46"/><span><strong dir="ltr">{config?.branding?.name || <>MONEY<span>TOUR</span></>}</strong><small>{config?.branding?.tagline || t("دید کامل. کنترل دقیق.")}</small></span></a><nav className="main-navigation" aria-label={t("ناوبری اصلی")}><a href={appPath()} aria-current={currentPath() === '/' ? 'page' : undefined}>{t("اتاق کنترل")}</a><a href={appPath("/status")} aria-current={currentPath() === '/status' ? 'page' : undefined}>{t("وضعیت عمومی")}<ArrowUpLeft size={12} /></a>{config?.authenticated && <a href={appPath("/logs")} aria-current={currentPath() === "/logs" ? "page" : undefined}>{t("لاگ‌ها")}</a>}{config?.authenticated && <a href={appPath('/telemetry')} aria-current={currentPath() === '/telemetry' ? 'page' : undefined}>{t('هدف‌های سطح سرویس')}</a>}</nav><div className="app-preferences"><LanguageControls /><ThemeControls /></div></header>{content}<footer className="app-footer"><span><span className="signal-dot" /> {t("با هر سیگنال، یک قدم جلوتر.")}</span><span dir="ltr">MONEY TOUR <span className="footer-separator">/</span> CONTROL ROOM</span></footer></div>
   </div></RuntimeContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><QueryClientProvider client={queryClient}><I18nProvider><App /></I18nProvider></QueryClientProvider></StrictMode>);

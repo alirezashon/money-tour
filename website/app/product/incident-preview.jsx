@@ -10,7 +10,7 @@ export default function IncidentPreview({fa}) {
   const [index, choose] = useState(0);
   const example = examples[index];
   return <section className="incident-preview"><header><h2>{fa ? 'از نتیجهٔ پایش تا اعلان' : 'From check to notification'}</h2>
-    <p>{fa ? 'نمونه‌های تحویل اعلان در نسخهٔ آمادهٔ انتشار ۰٫۶' : 'Explore delivery scenarios in the 0.6 release candidate.'}</p></header>
+    <p>{fa ? 'نمونه‌های تحویل اعلان؛ منتشرشده از نسخهٔ ۰٫۶٫۰' : 'Explore notification scenarios shipped in 0.6.0.'}</p></header>
     <div className="notice-switch" role="group" aria-label={fa ? 'سناریوی نمونه' : 'Example scenario'}>
       {examples.map(([en, label], i) => <button type="button" key={en} aria-pressed={index === i} onClick={() => choose(i)}>{fa ? label : en}</button>)}
     </div>

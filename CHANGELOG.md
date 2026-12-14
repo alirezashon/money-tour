@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1
+
+- Keep the default install to `ws`; install pinned SMTP/YAML support on first use in a package-owned feature directory, without changing host manifests or lockfiles.
+- Use system fonts by default. Add `--font vazirmatn` and explicit feature preinstallation for offline deployments.
+- Add sample based rolling availability/latency objectives, error budgets, short/long burn rates and authenticated low-cardinality Prometheus gauges.
+- Add opt-in W3C trace propagation, saved correlation IDs and a host telemetry callback without requiring an SDK.
+- Refresh the bilingual release roadmap with explicit shipped/current/planned states, document remaining telemetry work, and improve npm monitor discovery.
+
+
 ## 0.6.0 — release candidate
 
 - Incident ownership, acknowledgement, maintenance windows and per-monitor or per-category policies for every probe type.

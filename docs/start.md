@@ -45,3 +45,19 @@ npm run dev
 Open [the local site](http://localhost:3000/). To deploy a static copy, run `npm run build` in the website directory and serve its `out` folder.
 
 [راهنمای فارسی](start.fa.md)
+
+## Minimal install and optional features
+
+The published package has one runtime dependency, `ws`. React and the dashboard CSS are precompiled; Tailwind and build tools are development dependencies only. Installing from npm does not run a build, download fonts, or install email/YAML dependencies.
+
+On first actual SMTP delivery, Money Tour installs pinned `nodemailer`. JSON OpenAPI uses native JSON parsing; the first YAML document installs pinned `yaml`. Installs are serialized and isolated under `node_modules/money-tour/node_modules/.money-tour-features/`; your app manifest and lockfile are untouched. Failed installations can be retried. No install scripts are run.
+
+The default dashboard uses system fonts. Enable the optional font with `--font vazirmatn`, `MONITOR_FONT=vazirmatn`, or `{ font: 'vazirmatn' }` on the server/handler. Only then does a font request download the pinned font package. To provision features before going offline:
+
+```sh
+npx money-tour features install email
+npx money-tour features install yaml
+npx money-tour features install vazirmatn
+```
+
+Set `MONITOR_AUTO_INSTALL=false` in read-only or network-restricted deployments. Preinstall the needed feature while building the deployment, or provide `nodemailer@10.6.5`, `yaml@2.9.1` or `@fontsource-variable/vazirmatn@5.3.0` in the host. npm and write access to the package-owned feature directory are required for automatic installation. An email notifier is synchronous to create and installs its transport only when sending; creating or importing it does not download anything.

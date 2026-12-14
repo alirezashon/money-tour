@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @source "./*.tsx";
-@theme { --font-sans: "Vazirmatn Variable", sans-serif; }
+@theme { --font-sans: "Vazirmatn Variable", system-ui, -apple-system, "Segoe UI", sans-serif; }
 
 :root, :root[data-theme="dark"] {
   color-scheme: dark;
@@ -418,3 +418,7 @@ html:has(.swagger-setup[open]) { overflow: hidden; }
   .swagger-source-controls button, .swagger-setup-actions button { flex: 1 1 auto; }
   .swagger-setup-header, .swagger-setup-footer { padding: .5rem .75rem; }
 }
+
+.telemetry-panel{padding:24px 0}.telemetry-panel>header p{color:var(--muted);max-width:75ch;line-height:1.9}.telemetry-panel a{color:var(--cyan)}.telemetry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:24px}.telemetry-grid article{padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:20px}.telemetry-grid header{display:flex;justify-content:space-between;gap:12px}.telemetry-grid h2{font-size:18px;overflow-wrap:anywhere}.telemetry-grid dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin:25px 0}.telemetry-grid dt,.telemetry-grid small,.telemetry-grid footer{color:var(--muted);font-size:12px}.telemetry-grid dd{margin:0;font-variant-numeric:tabular-nums;color:var(--green)}.telemetry-grid [data-exhausted=true]{color:var(--rose)}.telemetry-grid p{font-size:12px;color:var(--muted)}
+
+.telemetry-panel>header{margin-bottom:24px}.telemetry-panel>header h1{font-size:clamp(26px,4vw,38px);font-weight:750;line-height:1.3;margin:10px 0 16px}.telemetry-panel .overline{font:600 10px ui-monospace,monospace;letter-spacing:.15em;color:var(--cyan)}

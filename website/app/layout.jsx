@@ -17,6 +17,6 @@ export default function Layout({children}) {
     <header className="sitebar"><Link href="/" className="wordmark"><img src={base+'/money-tour.webp'} alt="" width="38" height="38"/><b>Money Tour</b></Link>
       <nav aria-label="Main navigation"><Link href="/docs/start">Docs</Link><Link href="/#support">Support</Link><a href="https://github.com/alirezashon/money-tour">GitHub ↗</a></nav>
     </header>{children}
-    <footer className="foot"><b>MONEY TOUR</b><a href={npmUrl}>Money Tour on npm</a><Link href="/docs/contribute">Contribute →</Link><Link href="/fa" lang="fa">فارسی</Link><span>MIT License</span></footer>
+    <footer className="foot"><b>MONEY TOUR</b><a href={npmUrl}>Monitor services · Money Tour on npm</a><Link href="/docs/contribute">Contribute →</Link><Link href="/fa" lang="fa">فارسی</Link><span>MIT License</span></footer>
   </body></html>;
 }

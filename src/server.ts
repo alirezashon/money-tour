@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { exportChunks } from './core/log-report.js';
 import type { LogReportFilter } from './types.js';
 import { extname } from 'node:path';
+import { fontAsset } from './features.js';
 import { createMonitorService, MonitorStoreError, MonitorValidationError, OpenApiError, type MonitorOptions } from './index.js';
 
 export const DEFAULT_SPEC_URL = 'https://fakerestapi.azurewebsites.net/swagger/v1/swagger.json';
@@ -21,6 +22,8 @@ export interface HandlerOptions extends MonitorOptions {
   scheduler?: boolean;
   schedulerIntervalMs?: number;
   defaultLanguage?: 'fa'|'en'|'ar';
+  /** System fonts by default; Vazirmatn is downloaded only when explicitly enabled. */
+  font?: 'system' | 'vazirmatn';
   /** For embedding behind the host application's own authentication. */
   allowUnauthenticated?: boolean;
   authorize?: (request: IncomingMessage) => MonitorIdentity | null | Promise<MonitorIdentity | null>;
@@ -62,6 +65,7 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 function createHandler(options: HandlerOptions) {
+  if (options.font !== undefined && options.font !== 'system' && options.font !== 'vazirmatn') throw new Error('Invalid font.');
   const basePath = normalizeBasePath(options.basePath);
   const language = options.defaultLanguage === 'fa' || options.defaultLanguage === 'ar' ? options.defaultLanguage : 'en';
   let publicOrigin: string | undefined;
@@ -111,7 +115,7 @@ function createHandler(options: HandlerOptions) {
       }
       const identity = options.authorize ? await options.authorize(request) : authenticated(request) ? {subject:'admin',permissions:['read','run','manage'] as MonitorPermission[]} : null;
       const publicStatus=options.publicStatus ?? !options.authorize;
-      const isPublic = publicStatus && (['/status','/api/config','/api/monitor/status','/api/monitor/public-spec'].includes(path)||/^\/(?:money-tour\.webp|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.woff2)$/.test(path));
+      const isPublic = publicStatus && (['/status','/api/config','/api/monitor/status','/api/monitor/public-spec'].includes(path)||/^\/(?:money-tour\.webp|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.(?:woff2|css))$/.test(path));
       if(options.authorize&&!identity&&!isPublic) {
         if(options.onUnauthorized){await options.onUnauthorized(request,response);return true;}
         throw new HttpError('کلید دسترسی لازم است.',401);
@@ -131,8 +135,10 @@ function createHandler(options: HandlerOptions) {
       }
       if (method === 'GET' && path === '/api/monitor/status') {if(!isPublic)requirePermission('read');return send((await service.list()).map(({ id, name, enabled, result }) => ({ id, name, enabled, status: result?.status ?? 'unknown', checkedAt: result?.checkedAt ?? null, latencyMs: result?.latencyMs ?? null })));}
       if (method === 'GET' && path === '/api/monitor/public-spec') {if(!isPublic)requirePermission('read');return send(await service.loadSpec(specUrl));}
+      if (method === 'GET' && path === '/metrics') { requirePermission('read'); response.setHeader('content-type', 'text/plain; version=0.0.4; charset=utf-8'); response.end(await service.metrics()); return true; }
       if (path.startsWith('/api/')) {
         requirePermission('read');
+        if (method === 'GET' && path === '/api/telemetry') return send(await service.telemetry());
         if (method==='GET'&&path==='/api/logs')return send(await service.logs({monitorId:url.searchParams.get('monitorId')??undefined,level:url.searchParams.get('level')??undefined,event:url.searchParams.get('event')??undefined,search:url.searchParams.get('search')??undefined,before:url.searchParams.get('before')??undefined,limit:Number(url.searchParams.get('limit')??100)}));
         if (method === 'POST' && path === '/api/logs/report') {
           const input = record(await readJson(request));
@@ -218,11 +224,11 @@ function createHandler(options: HandlerOptions) {
       }
       if (method !== 'GET' && method !== 'HEAD') throw new HttpError('روش درخواست مجاز نیست.', 405);
       if(path==='/status'&&!isPublic)requirePermission('read');
-      const asset = ['/', '/status','/logs'].includes(path) ? '/index.html' : path;
-      if (!/^\/(?:index\.html|money-tour\.webp|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.woff2)$/.test(asset)) throw new HttpError('پرونده پیدا نشد.', 404);
+      const asset = ['/', '/status','/logs','/telemetry'].includes(path) ? '/index.html' : path;
+      if (!/^\/(?:index\.html|money-tour\.webp|theme\.js|app\.(?:js|css)|styles\.css|fonts\/[a-zA-Z0-9_.-]+\.(?:woff2|css))$/.test(asset)) throw new HttpError('پرونده پیدا نشد.', 404);
       let body: Buffer;
-      try { body = await readFile(new URL(`./public${asset}`, import.meta.url)); } catch { throw new HttpError('پرونده پیدا نشد.', 404); }
-      if (asset === '/index.html') body = Buffer.from(body.toString('utf8').replaceAll('__MONITOR_BASE_PATH__', basePath).replaceAll('__MONITOR_LANGUAGE__', language).replaceAll('__MONITOR_DIRECTION__', language === 'en' ? 'ltr' : 'rtl'));
+      try { body = asset.startsWith('/fonts/') && options.font === 'vazirmatn' ? await fontAsset(asset) : await readFile(new URL(`./public${asset}`, import.meta.url)); } catch { throw new HttpError('پرونده پیدا نشد.', 404); }
+      if (asset === '/index.html') body = Buffer.from(body.toString('utf8').replaceAll('__MONITOR_FONT__', options.font === 'vazirmatn' ? '<link rel="stylesheet" href="' + basePath + '/fonts/vazirmatn.css">' : '').replaceAll('__MONITOR_BASE_PATH__', basePath).replaceAll('__MONITOR_LANGUAGE__', language).replaceAll('__MONITOR_DIRECTION__', language === 'en' ? 'ltr' : 'rtl'));
       response.setHeader('content-type', ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp' } as Record<string, string>)[extname(asset)] ?? 'application/octet-stream');
       response.end(method === 'HEAD' ? undefined : body);
       return true;

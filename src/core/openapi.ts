@@ -1,5 +1,10 @@
 import { publicTransport } from './public-transport.js';
-import { parse as parseYaml } from 'yaml';
+import { loadFeature } from '../features.js';
+
+async function parseDocument(content: string) {
+  try { return JSON.parse(content); }
+  catch { return (await loadFeature('yaml')).parse(content, { maxAliasCount: 50 }); }
+}
 import { validatePublicHttpUrl } from './guard.js';
 import type { MonitorOperation, MonitorParameter } from '../types.js';
 
@@ -121,10 +126,10 @@ export async function loadOpenApiDocument(sourceUrl: string) {
     const resolved = resolveOpenApiUrl(sourceUrl);
     if (resolved === sourceUrl) throw error;
     const fallback = await readSource(resolved);
-    return parseOpenApiDocument(parseYaml(fallback.content, { maxAliasCount: 50 }), sourceUrl, fallback.url);
+    return parseOpenApiDocument(await parseDocument(fallback.content), sourceUrl, fallback.url);
   }
   const { content } = loaded;
-  if (!/^\s*</.test(content)) return parseOpenApiDocument(parseYaml(content, { maxAliasCount: 50 }), sourceUrl, loaded.url);
+  if (!/^\s*</.test(content)) return parseOpenApiDocument(await parseDocument(content), sourceUrl, loaded.url);
   // Swagger UI can configure its document inline or in swagger-initializer.js.
   const findSpec = (text: string) => text.match(/["']?\burl["']?\s*:\s*["']([^"']+)["']/)?.[1] || text.match(/fetch\s*\(\s*["']([^"']+\.(?:json|ya?ml))["']/)?.[1];
   let spec = findSpec(content);
@@ -138,5 +143,5 @@ export async function loadOpenApiDocument(sourceUrl: string) {
   const specUrl = spec ? new URL(spec, loaded.url).href : resolveOpenApiUrl(loaded.url);
   if (specUrl === sourceUrl) throw new OpenApiError('نشانی مستقیم قرارداد JSON یا YAML را وارد کنید.');
   const contract = await readSource(specUrl);
-  return parseOpenApiDocument(parseYaml(contract.content, { maxAliasCount: 50 }), sourceUrl, contract.url);
+  return parseOpenApiDocument(await parseDocument(contract.content), sourceUrl, contract.url);
 }

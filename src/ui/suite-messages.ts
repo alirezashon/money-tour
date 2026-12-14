@@ -1,4 +1,5 @@
 export const suiteMessages: Record<string, readonly [string,string]> = {
+  "هدف‌های سطح سرویس": ["Service objectives","أهداف مستوى الخدمة"],
   "خروجی گزارش": ["Export report","تصدير التقرير"],
   "تنظیم گزارش": ["Report options","إعداد التقرير"],
   "بستن گزارش": ["Close report","إغلاق التقرير"],

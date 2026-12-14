@@ -9,6 +9,8 @@ import { validNotificationCategory, PROBE_TYPES, type LiveSnapshot, type LogQuer
 import { parsePolicy } from './core/notification-policy.js';
 import { parseReportFilter } from './core/log-report.js';
 import { appendLog, readLogReport, readLogs } from './core/logs.js';
+import { sloOptions, summarizeTelemetry, prometheusMetrics } from './core/telemetry.js';
+export type { SloOptions } from './core/telemetry.js';
 
 export type * from './types.js';
 export type { MonitorOptions } from './core/context.js';
@@ -19,6 +21,7 @@ export { MonitorStoreError } from './core/store.js';
 export { createMemoryStorage } from './storage.js';
 
 export function createMonitorService(options: MonitorOptions = {}) {
+  const objectives = sloOptions(options.slo);
   if(options.maxLogs!==undefined&&(!Number.isInteger(options.maxLogs)||options.maxLogs<100||options.maxLogs>100000))throw new Error('maxLogs must be between 100 and 100000.');
   if(options.logRetentionDays!==undefined&&(!Number.isFinite(options.logRetentionDays)||options.logRetentionDays<1||options.logRetentionDays>3650))throw new Error('logRetentionDays must be between 1 and 3650.');
   const scheduledCheckLogs = options.scheduledCheckLogs ?? 'all';
@@ -32,6 +35,9 @@ export function createMonitorService(options: MonitorOptions = {}) {
   }));
   const config = { ...options, categoryPolicies, notificationDefaults: parsePolicy(options.notificationDefaults ?? {}), emitActivity: (activity: Parameters<typeof hub.emitActivity>[0]) => {
     hub.emitActivity(activity);
+    if (activity.kind === 'check.completed' && options.onCheck) {
+      try { void Promise.resolve(options.onCheck({ ...activity, id: activity.runId ?? '', at: new Date().toISOString() })).catch(() => undefined); } catch { /* Host telemetry cannot interrupt monitoring. */ }
+    }
     if (scheduledCheckLogs === 'completed' && activity.origin === 'scheduled' && activity.kind === 'check.started') return;
     const actor = actorContext.getStore() ?? (activity.origin === 'scheduled' ? 'scheduler' : 'system');
     logQueue = logQueue.then(() => monitorContext.run(config, async () => {
@@ -50,6 +56,8 @@ export function createMonitorService(options: MonitorOptions = {}) {
     asActor: <T>(actor: string, work: () => T) => actorContext.run(actor.slice(0,120), work),
     capabilities: () => ({ probeTypes: PROBE_TYPES.filter(type => !(['file','disk'].includes(type) && !options.fileRoots?.length) && !(type === 'system' && !options.allowSystemProbes) && !(type === 'ping' && !options.allowPing) && !(type === 'custom' && !Object.keys(options.customProbes??{}).length)), customProbes: Object.entries(options.customProbes??{}).map(([id,value])=>({id,title:value.title})), scheduledCheckLogs, maxLogs: options.maxLogs ?? 2000, logRetentionDays: options.logRetentionDays ?? 7 }),
     logReport: (filter: LogReportFilter = {}) => run(async () => { await ensureLogsFlushed(); return readLogReport(parseReportFilter(filter)); }),
+    telemetry: () => run(async () => { await ensureLogsFlushed(); const report = await readLogReport({}); return summarizeTelemetry(report.items, (await listStoredMonitors()).map(toMonitorView), objectives); }),
+    metrics: async () => prometheusMetrics(await service.telemetry()),
     logs: (query: LogQuery = {}) => run(async () => { await ensureLogsFlushed(); return readLogs(query); }),
     flush: () => logQueue,
     preview: (input: unknown) => run(async () => { const result=await previewMonitor(await validateMonitorConfiguration(input)); await logQueue; return result; }),

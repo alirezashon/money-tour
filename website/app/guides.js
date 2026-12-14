@@ -1,4 +1,5 @@
 export const guides = [
+  ['telemetry','Service objectives and telemetry','Rolling availability, latency objectives, error budgets, Prometheus metrics and trace correlation.','docs/telemetry.md'],
   ['start','Getting started','Install Money Tour from npm, start the dashboard and run your first manual or OpenAPI health check.','docs/start.md'],
   ['operations','Operator guide','Investigate a failing service with live checks, response times, monitor history and audit logs.','docs/operations.md'],
   ['notifications','Incident notifications','Set thresholds, route email by service category, acknowledge incidents and accept signed webhooks.','docs/notifications.md'],

@@ -10,7 +10,7 @@ function npm(args, cwd) {
   if (result.status !== 0) throw new Error('Package command failed: ' + result.stderr.slice(0, 1000));
   return result.stdout;
 }
-const temporary = await mkdtemp(join(tmpdir(), 'swagger-monitor-consumer-'));
+const temporary = await mkdtemp(join(process.env.MONEY_TOUR_TEST_TMP ?? tmpdir(), 'swagger-monitor-consumer-'));
 try {
   const packed = JSON.parse(npm(['pack', '--ignore-scripts', '--json', '--pack-destination', temporary], process.cwd()))[0];
   assert.ok(packed.files.some(file => file.path === 'dist/index.d.ts'));
@@ -34,14 +34,43 @@ import { createEmailWebhookHandler } from 'money-tour/email-webhook';
 assert.equal(typeof createEmailNotifier, 'function');
 assert.equal(typeof createEmailWebhookHandler, 'function');
 import {createRequire} from 'node:module';
+import {readFile,readdir,access} from 'node:fs/promises';
+const require=createRequire(import.meta.url);
+const packageRoot=new URL('./node_modules/money-tour/',import.meta.url);
+const featureRoot=new URL('node_modules/.money-tour-features/',packageRoot);
+const manifest=await readFile('./package.json','utf8'),lockfile=await readFile('./package-lock.json','utf8');
+const packageMeta=JSON.parse(await readFile(new URL('package.json',packageRoot),'utf8'));
+assert.deepEqual(Object.keys(packageMeta.dependencies),['ws']);
+assert.ok(!(await readdir(new URL('dist/public/',packageRoot))).includes('fonts'));
+for(const name of ['nodemailer','yaml','@fontsource-variable/vazirmatn','tailwindcss']) assert.throws(()=>require.resolve(name));
+await assert.rejects(access(featureRoot));
+
 assert.equal(typeof createRequire(import.meta.url)('money-tour/server').createMonitorHandler,'function');
 assert.equal(typeof createMonitorService, 'function');
 assert.equal(parseOpenApiDocument({openapi:'3.0.0', paths:{}}, 'https://example.com/openapi.json').operations.length, 0);
 const app = await createMonitorServer({port:0, scheduler:false, dataDir:'./store'});
-try { for (const path of ['/', '/status', '/logs', '/app.js', '/theme.js', '/styles.css', '/api/config', '/api/logs']) assert.equal((await fetch(app.url + path)).status, 200); } finally { await app.close(); }
+try { for (const path of ['/', '/status', '/logs', '/app.js', '/theme.js', '/styles.css', '/api/config', '/api/logs', '/telemetry', '/api/telemetry', '/metrics']) assert.equal((await fetch(app.url + path)).status, 200); } finally { await app.close(); }
 const service=createMonitorService({storage:createMemoryStorage(),customProbes:{test:{title:'Test',async check(){return {ok:true};}}}});
 const saved=await service.create({name:'Installed custom probe',probe:{type:'custom',adapter:'test'}});assert.equal(saved.result.status,'up');assert.ok((await service.logs()).items.length>=3);
-console.log('Installed package imports and dashboard passed.');`);
+await assert.rejects(access(featureRoot));
+const features=await import(new URL('dist/features.js',packageRoot));
+process.env.MONITOR_AUTO_INSTALL='false';
+await assert.rejects(features.installFeature('email'));
+delete process.env.MONITOR_AUTO_INSTALL;
+const notifier=createEmailNotifier({host:'127.0.0.1',port:1,user:'test',password:'local-test-only',from:'test@example.com',to:['test@example.com']});
+await assert.rejects(access(featureRoot));
+const emailTasks=await Promise.all([features.installFeature('email'),features.installFeature('email')]);
+assert.equal(emailTasks[0],emailTasks[1]);
+await assert.rejects(notifier({id:'test',incidentId:'test',category:'general',event:'failure',at:new Date().toISOString(),monitor:{name:'test',id:'test'}}));
+assert.equal(typeof (await features.loadFeature('yaml')).parse,'function');
+const fontApp=await createMonitorServer({port:0,scheduler:false,font:'vazirmatn',storage:createMemoryStorage()});
+try {
+ const html=await (await fetch(fontApp.url+'/')).text();assert.ok(html.includes('/fonts/vazirmatn.css'));
+ assert.equal((await fetch(fontApp.url+'/fonts/vazirmatn.css')).status,200);
+ const font=await fetch(fontApp.url+'/fonts/vazirmatn-arabic-wght-normal.woff2');assert.equal(font.status,200);assert.ok((await font.arrayBuffer()).byteLength>1000);
+}finally{await fontApp.close();}
+assert.equal(await readFile('./package.json','utf8'),manifest);assert.equal(await readFile('./package-lock.json','utf8'),lockfile);
+console.log('Clean install, lazy email/YAML, optional font and unchanged host manifests passed.');`);
   const consumer = spawnSync(process.execPath, ['check.mjs'], { cwd: temporary, encoding: 'utf8' });
   assert.equal(consumer.status, 0, consumer.stderr);
   const cli = spawnSync(process.execPath, [join(temporary, 'node_modules', 'money-tour', 'dist', 'cli.js'), '--help'], { encoding: 'utf8' });
