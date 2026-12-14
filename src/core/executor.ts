@@ -1,5 +1,6 @@
 import { publicTransport } from './public-transport.js';
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes } from "node:crypto";
+import { monitorContext } from './context.js';
 import { activityMonitor, emitActivity } from "./live.js";
 import { validatePublicHttpUrl } from "./guard.js";
 import {
@@ -77,6 +78,14 @@ function statusMatches(expected: string, actual: number) {
 }
 
 async function performCheck(monitor: StoredMonitor): Promise<MonitorResult> {
+  if (!monitorContext.getStore()?.traceContext) return executeCheck(monitor);
+  const traceId = randomBytes(16).toString('hex'), spanId = randomBytes(8).toString('hex');
+  const http = !monitor.probe || ['http', 'http2'].includes(monitor.probe.type);
+  const headers = Object.fromEntries(Object.entries(monitor.headers).filter(([key]) => key.toLowerCase() !== 'traceparent'));
+  const result = await executeCheck(http ? { ...monitor, headers: { ...headers, traceparent: `00-${traceId}-${spanId}-01` } } : monitor);
+  return { ...result, traceId, spanId };
+}
+async function executeCheck(monitor: StoredMonitor): Promise<MonitorResult> {
   if (monitor.probe) return performProbe(monitor);
   const checkedAt = new Date().toISOString();
   const started = Date.now();

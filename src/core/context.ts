@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { CustomProbe, MonitorActivity, MonitorStorage, IncidentNotice, NotificationPolicy } from '../types.js';
+import type { SloOptions } from './telemetry.js';
 
 export interface MonitorOptions {
   dataDir?: string;
@@ -20,6 +21,11 @@ export interface MonitorOptions {
   /** Deliver a minimal incident notice using a host-owned destination. */
   notify?: (notice: IncidentNotice, signal: AbortSignal) => Promise<void>;
   tlsCa?: string | string[];
+  slo?: SloOptions;
+  /** Propagate W3C trace context to HTTP checks and retain IDs with results. */
+  traceContext?: boolean;
+  /** Connect a host-owned OpenTelemetry SDK without adding an SDK dependency. */
+  onCheck?: (activity: MonitorActivity) => void | Promise<void>;
 }
 export const actorContext = new AsyncLocalStorage<string>();
 export const monitorContext = new AsyncLocalStorage<MonitorOptions & {
