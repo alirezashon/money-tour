@@ -70,6 +70,8 @@ export interface MonitorOperation {
 }
 
 export interface MonitorResult {
+  traceId?: string;
+  spanId?: string;
   status: MonitorStatus;
   checkedAt: string;
   statusCode: number | null;

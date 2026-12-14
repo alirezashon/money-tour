@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import nodemailer from 'nodemailer';
+import { loadFeature } from './features.js';
 import { validNotificationCategory, type IncidentNotice, type NotificationCategory } from './types.js';
 
 export interface EmailOptions {
@@ -38,16 +38,18 @@ export function createEmailNotifier(options: EmailOptions) {
   }));
   const port = options.port ?? 465;
   if (!options.host || !options.user || !options.password || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Expected authenticated SMTP and a valid port');
-  const transport = nodemailer.createTransport({
+  const transportOptions = {
     host: options.host, port, secure: (options.security ?? (port === 587 ? 'starttls' : 'tls')) === 'tls', requireTLS: true, tls: { minVersion: 'TLSv1.2', rejectUnauthorized: true, ca: options.tlsCa },
     auth: { user: options.user, pass: options.password }, connectionTimeout: 4000, greetingTimeout: 4000, socketTimeout: 8000,
     disableFileAccess: true, disableUrlAccess: true,
-  });
+  };
+  let transport: ReturnType<typeof import('nodemailer').createTransport> | undefined;
   return async (notice: IncidentNotice, signal?: AbortSignal) => {
     signal?.throwIfAborted();
+    if (!transport) { const nodemailer = await loadFeature('email'); signal?.throwIfAborted(); transport = nodemailer.createTransport(transportOptions); }
     const domain = from.slice(from.lastIndexOf('@') + 1);
     const thread = '<' + notice.incidentId + '.incident@' + domain + '>';
-    const info = await transport.sendMail({
+    const info = await transport!.sendMail({
       from, bcc: destinations.get(notice.category) ?? defaults, ...notificationMessage(notice),
       messageId: notice.event === 'failure' ? thread : '<' + notice.id + '@' + domain + '>',
       ...(notice.event === 'recovery' ? { inReplyTo: thread, references: thread } : {}),

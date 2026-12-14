@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
+import { installFeature, type OptionalFeature } from './features.js';
 import { createMonitorService, type MonitorOptions } from './index.js';
 import { createMonitorServer, DEFAULT_SPEC_URL } from './server.js';
 
@@ -14,11 +15,13 @@ try {
     expected: { type: 'string' }, timeout: { type: 'string' },
     'probe-file': { type: 'string' }, 'allow-host': { type: 'string', multiple: true },
     'file-root': { type: 'string', multiple: true }, system: { type: 'boolean' }, ping: { type: 'boolean' },
-    language: { type: 'string' }, 'max-logs': { type: 'string' }, 'retention-days': { type: 'string' }, 'scheduled-logs': { type: 'string' },
+    'slo-hours': { type: 'string' }, 'slo-availability': { type: 'string' }, 'slo-latency': { type: 'string' }, 'slo-latency-ms': { type: 'string' }, 'trace-context': { type: 'boolean' }, language: { type: 'string' }, font: { type: 'string' }, 'max-logs': { type: 'string' }, 'retention-days': { type: 'string' }, 'scheduled-logs': { type: 'string' },
   } });
   if (values.version) { console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version); process.exit(0); }
   if (values.help) {
-    console.log(`money-tour (alias: swagger-monitor) [serve|check] [options]
+    console.log(`money-tour (alias: swagger-monitor) [serve|check|features] [options]
+
+features install email|yaml|vazirmatn  Preinstall an optional feature for offline use.
 
 serve  Start the multilingual dashboard (default).
 check  Run one manual probe (--probe-file) or read-only OpenAPI operation.
@@ -40,6 +43,12 @@ check  Run one manual probe (--probe-file) or read-only OpenAPI operation.
 --file-root PATH   Permit file/disk checks within this root; repeatable
 --system          Enable system resource probes
 --ping            Enable ICMP through the system ping executable
+--slo-hours N      Rolling scheduled-check window (default: 24 hours)
+--slo-availability N  Availability objective percent (default: 99.9)
+--slo-latency N    Latency objective percent (default: 99)
+--slo-latency-ms N Latency threshold (default: 1000 ms)
+--trace-context   Send W3C traceparent on HTTP checks and retain correlation IDs
+--font FONT       system (default) or vazirmatn (downloaded when enabled)
 --language LANG   Dashboard language: en (default), fa or ar
 --max-logs COUNT   Maximum retained log entries (default: 2000)
 --retention-days N Log retention in days (default: 7)
@@ -52,11 +61,20 @@ Use Node --env-file for optional .env loading.`);
     process.exit(0);
   }
   const command = positionals[0] ?? 'serve';
+  if (command === 'features') {
+    if (positionals[1] !== 'install' || !['email', 'yaml', 'vazirmatn'].includes(positionals[2] ?? '')) throw new Error('Unknown feature.');
+    await installFeature(positionals[2] as OptionalFeature);
+    console.log('Optional feature installed.'); process.exit(0);
+  }
+  const font = values.font ?? process.env.MONITOR_FONT ?? 'system';
+  if (font !== 'system' && font !== 'vazirmatn') throw new Error('Invalid font.');
   const specUrl = values.spec ?? process.env.MONITOR_SPEC_URL ?? DEFAULT_SPEC_URL;
   const scheduledCheckLogs = values['scheduled-logs'] ?? process.env.MONITOR_SCHEDULED_LOGS ?? 'all';
   if (scheduledCheckLogs !== 'all' && scheduledCheckLogs !== 'completed') throw new Error('--scheduled-logs must be all or completed.');
   const monitorOptions: MonitorOptions = {
     scheduledCheckLogs,
+    traceContext: values['trace-context'] ?? process.env.MONITOR_TRACE_CONTEXT === 'true',
+    slo: { windowHours: Number(values['slo-hours'] ?? process.env.MONITOR_SLO_HOURS ?? 24), availabilityTarget: Number(values['slo-availability'] ?? process.env.MONITOR_SLO_AVAILABILITY ?? 99.9), latencyTarget: Number(values['slo-latency'] ?? process.env.MONITOR_SLO_LATENCY ?? 99), latencyMs: Number(values['slo-latency-ms'] ?? process.env.MONITOR_SLO_LATENCY_MS ?? 1000) },
     dataDir: values['data-dir'],
     allowedHosts: values['allow-host'] ?? process.env.MONITOR_ALLOWED_HOSTS?.split(',').map(item=>item.trim()).filter(Boolean),
     fileRoots: values['file-root'] ?? process.env.MONITOR_FILE_ROOTS?.split(';').map(item=>item.trim()).filter(Boolean),
@@ -91,7 +109,7 @@ Use Node --env-file for optional .env loading.`);
     }
   } else if (command === 'serve') {
     const app = await createMonitorServer({
-      ...monitorOptions,
+      ...monitorOptions, font,
       host: values.host ?? process.env.MONITOR_HOST,
       port: Number(values.port ?? process.env.MONITOR_PORT ?? 4310),
       basePath: values['base-path'] ?? process.env.MONITOR_BASE_PATH,
