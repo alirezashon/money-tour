@@ -28,7 +28,7 @@ export function pageMetadata(route, title, description, language = 'en') {
   const url = siteUrl(route);
   const image = { url: siteUrl('screens/overview.webp'), width: 1440, height: 980, alt: 'Money Tour service monitoring dashboard' };
   return {
-    title, description,
+    title, description, keywords: ['npm monitor', 'monitor npm', 'Node.js monitoring', 'service monitoring', 'Money Tour', 'مانی‌تور', 'مانیتورینگ npm'],
     alternates: { canonical: url, languages: languagesFor(route) },
     openGraph: {
       type: route.startsWith('docs/') ? 'article' : 'website',
@@ -41,7 +41,7 @@ export function pageMetadata(route, title, description, language = 'en') {
 
 export const software = {
   '@context': 'https://schema.org', '@type': 'SoftwareApplication',
-  '@id': siteUrl() + '#software', name: 'Money Tour',
+  '@id': siteUrl() + '#software', name: 'Money Tour', alternateName: ['Money Tour npm monitor', 'مانی‌تور'],
   url: siteUrl(), description: pkg.description,
   softwareVersion: pkg.version, applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Cross-platform', runtimePlatform: 'Node.js ' + pkg.engines.node,
