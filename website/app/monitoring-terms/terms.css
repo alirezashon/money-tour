@@ -1,0 +1,4 @@
+.terms-table { overflow-x: auto; margin: 2rem 0; }
+.terms-table table { width: 100%; border-collapse: collapse; text-align: start; }
+.terms-table th, .terms-table td { padding: .75rem; border-bottom: 1px solid currentColor; text-align: start; vertical-align: top; }
+.terms-table caption { font-weight: 700; text-align: start; margin-bottom: .75rem; }
