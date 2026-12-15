@@ -1,0 +1,387 @@
+{
+  "concept": "software service monitoring",
+  "mapsToEnglish": "monitoring",
+  "note": "Terms are broad translations and may have other meanings. They are editorial starting points, not measured search-query volumes. Please review technical usage and regional variants before adding claims.",
+  "sources": [
+    "https://www.verbformen.de/deklination/substantive/Monitoring.htm",
+    "https://en.wiktionary.org/wiki/monitoring"
+  ],
+  "languages": [
+    {
+      "code": "en",
+      "language": "English",
+      "terms": [
+        "monitoring",
+        "service monitoring",
+        "uptime monitoring",
+        "npm monitor"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "fa",
+      "language": "Persian",
+      "terms": [
+        "مانیتورینگ",
+        "مانیتور",
+        "پایش",
+        "نظارت"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "zh-Hans",
+      "language": "Chinese (simplified)",
+      "terms": [
+        "监控",
+        "监测"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "zh-Hant",
+      "language": "Chinese (traditional)",
+      "terms": [
+        "監控",
+        "監測"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ja",
+      "language": "Japanese",
+      "terms": [
+        "モニタリング",
+        "監視"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ko",
+      "language": "Korean",
+      "terms": [
+        "모니터링",
+        "감시"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "es",
+      "language": "Spanish",
+      "terms": [
+        "monitoreo",
+        "monitorización",
+        "supervisión"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "pt",
+      "language": "Portuguese",
+      "terms": [
+        "monitoramento",
+        "monitoração",
+        "supervisão"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "fr",
+      "language": "French",
+      "terms": [
+        "surveillance",
+        "monitoring",
+        "suivi"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "de",
+      "language": "German",
+      "terms": [
+        "Monitoring",
+        "Überwachung"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "it",
+      "language": "Italian",
+      "terms": [
+        "monitoraggio"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ru",
+      "language": "Russian",
+      "terms": [
+        "мониторинг",
+        "мониторирование"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "uk",
+      "language": "Ukrainian",
+      "terms": [
+        "моніторинг",
+        "спостереження"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ar",
+      "language": "Arabic",
+      "terms": [
+        "مراقبة",
+        "رصد"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "he",
+      "language": "Hebrew",
+      "terms": [
+        "ניטור"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "tr",
+      "language": "Turkish",
+      "terms": [
+        "izleme",
+        "denetleme"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "hi",
+      "language": "Hindi",
+      "terms": [
+        "निगरानी",
+        "पर्यवेक्षण"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "id",
+      "language": "Indonesian",
+      "terms": [
+        "pemantauan",
+        "pengawasan"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "vi",
+      "language": "Vietnamese",
+      "terms": [
+        "giám sát",
+        "theo dõi"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "nl",
+      "language": "Dutch",
+      "terms": [
+        "monitoring",
+        "bewaking"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "pl",
+      "language": "Polish",
+      "terms": [
+        "monitoring",
+        "nadzór"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ro",
+      "language": "Romanian",
+      "terms": [
+        "monitorizare",
+        "supraveghere"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "hu",
+      "language": "Hungarian",
+      "terms": [
+        "megfigyelés",
+        "ellenőrzés"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "el",
+      "language": "Greek",
+      "terms": [
+        "παρακολούθηση"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "cs",
+      "language": "Czech",
+      "terms": [
+        "sledování",
+        "dozor"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "sv",
+      "language": "Swedish",
+      "terms": [
+        "övervakning"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "da",
+      "language": "Danish",
+      "terms": [
+        "overvågning"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "no",
+      "language": "Norwegian",
+      "terms": [
+        "overvåking"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "fi",
+      "language": "Finnish",
+      "terms": [
+        "seuranta",
+        "valvonta"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "th",
+      "language": "Thai",
+      "terms": [
+        "การตรวจสอบ",
+        "การเฝ้าระวัง"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "bn",
+      "language": "Bengali",
+      "terms": [
+        "পর্যবেক্ষণ",
+        "নজরদারি"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ur",
+      "language": "Urdu",
+      "terms": [
+        "نگرانی"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ms",
+      "language": "Malay",
+      "terms": [
+        "pemantauan"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "ca",
+      "language": "Catalan",
+      "terms": [
+        "monitoratge",
+        "monitorització"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "sk",
+      "language": "Slovak",
+      "terms": [
+        "monitorovanie",
+        "sledovanie"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "bg",
+      "language": "Bulgarian",
+      "terms": [
+        "мониторинг",
+        "наблюдение"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "sr",
+      "language": "Serbian",
+      "terms": [
+        "надзор",
+        "праћење"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "hr",
+      "language": "Croatian",
+      "terms": [
+        "praćenje",
+        "nadzor"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "lt",
+      "language": "Lithuanian",
+      "terms": [
+        "stebėsena",
+        "stebėjimas"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "lv",
+      "language": "Latvian",
+      "terms": [
+        "uzraudzība",
+        "monitorings"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "et",
+      "language": "Estonian",
+      "terms": [
+        "seire",
+        "jälgimine"
+      ],
+      "english": "monitoring"
+    },
+    {
+      "code": "sw",
+      "language": "Swahili",
+      "terms": [
+        "ufuatiliaji"
+      ],
+      "english": "monitoring"
+    }
+  ]
+}
